@@ -8,21 +8,6 @@
     tg?.setBackgroundColor?.("#060913");
   } catch (_) {}
 
-  try {
-    if (typeof window.show_12401858 === "function") {
-      window.show_12401858({
-        type: "inApp",
-        inAppSettings: {
-          frequency: 2,
-          capping: 0.1,
-          interval: 30,
-          timeout: 5,
-          everyPage: false,
-        },
-      });
-    }
-  } catch (_) {}
-
   const GAMES = [
     {
       id: "screw-jam",
