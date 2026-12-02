@@ -60,10 +60,19 @@
       cover: "ludo-express.png",
       url: "https://t.me/TapZoneArcadeBot/ludoexpress",
     },
+    {
+      id: "rummy-royale",
+      title: "Rummy Royale",
+      genre: "Multiplayer",
+      accent: "gold",
+      description: "13-Card Indian Rummy! Play live with friends via Telegram link, Pass & Play, or Smart Bots.",
+      cover: "rummy-royale.png",
+      url: "https://t.me/TapZoneArcadeBot/rummyroyale",
+    },
   ];
 
   const BOT_URL = "https://t.me/TapZoneArcadeBot";
-  const SHARE_TEXT = "Play 4 instant neon arcade games on TapZone Arcade!";
+  const SHARE_TEXT = "Play 5 instant neon arcade games on TapZone Arcade!";
 
   function openTelegramUrl(url) {
     try {
