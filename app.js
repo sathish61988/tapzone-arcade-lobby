@@ -51,10 +51,19 @@
       cover: "assets/river-rush.png",
       url: "https://t.me/TapZoneArcadeBot/riverrush",
     },
+    {
+      id: "ludo-express",
+      title: "Ludo Express",
+      genre: "Multiplayer",
+      accent: "gold",
+      description: "Roll, hop, and crown! Play live with friends via Telegram link, Pass & Play, or Smart Bots.",
+      cover: "ludo-express.png",
+      url: "https://t.me/TapZoneArcadeBot/ludoexpress",
+    },
   ];
 
   const BOT_URL = "https://t.me/TapZoneArcadeBot";
-  const SHARE_TEXT = "Play 3 instant neon arcade games on TapZone Arcade!";
+  const SHARE_TEXT = "Play 4 instant neon arcade games on TapZone Arcade!";
 
   function openTelegramUrl(url) {
     try {
