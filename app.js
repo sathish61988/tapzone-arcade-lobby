@@ -43,12 +43,12 @@
       comingSoon: false,
     },
     {
-      title: "Coming Soon",
-      badge: "SOON",
-      url: "",
-      iconType: "chest",
-      themeColor: "slate",
-      comingSoon: true,
+      title: "Carrom Disc Pool",
+      badge: "LIVE 1V1",
+      url: "https://carrom-disc-pool.vercel.app",
+      iconType: "carrom",
+      themeColor: "walnut",
+      comingSoon: false,
     },
     {
       title: "Coming Soon",
@@ -840,11 +840,229 @@
     ctx.restore();
   }
 
+  function renderIconCarrom(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        // Dark-walnut outer rail frame inside squircle
+        const wal = c.createLinearGradient(x, y, x + w, y + h);
+        wal.addColorStop(0, "#4a2411");
+        wal.addColorStop(0.5, "#2b1307");
+        wal.addColorStop(1, "#160803");
+        c.fillStyle = wal;
+        c.fillRect(x, y, w, h);
+
+        // Brushed-brass corner brackets
+        const pad = 20;
+        const innerX = x + pad;
+        const innerY = y + pad;
+        const innerW = w - pad * 2;
+        const innerH = h - pad * 2;
+
+        // Sunlit golden-maple playing surface
+        const maple = c.createRadialGradient(
+          size * 0.5,
+          size * 0.48,
+          8,
+          size * 0.5,
+          size * 0.5,
+          innerW * 0.72
+        );
+        maple.addColorStop(0, "#fae5b4");
+        maple.addColorStop(0.58, "#eec478");
+        maple.addColorStop(1, "#d99c46");
+        roundRect(c, innerX, innerY, innerW, innerH, 16);
+        c.fillStyle = maple;
+        c.fill();
+
+        // Delicate maple wood grain lines
+        c.save();
+        roundRect(c, innerX, innerY, innerW, innerH, 16);
+        c.clip();
+        c.strokeStyle = "rgba(138, 78, 22, 0.12)";
+        c.lineWidth = 1;
+        for (let gy = innerY + 8; gy < innerY + innerH; gy += 12) {
+          c.beginPath();
+          c.moveTo(innerX, gy);
+          c.lineTo(innerX + innerW, gy);
+          c.stroke();
+        }
+        c.restore();
+
+        // Brushed-brass inner frame trim
+        roundRect(c, innerX, innerY, innerW, innerH, 16);
+        c.lineWidth = 2.6;
+        c.strokeStyle = "#d4a238";
+        c.stroke();
+
+        // 4 Netted Corner Pockets
+        const pOff = 14;
+        const pR = 11;
+        [
+          [innerX + pOff, innerY + pOff],
+          [innerX + innerW - pOff, innerY + pOff],
+          [innerX + pOff, innerY + innerH - pOff],
+          [innerX + innerW - pOff, innerY + innerH - pOff],
+        ].forEach(([px, py]) => {
+          c.beginPath();
+          c.arc(px, py, pR + 1.5, 0, Math.PI * 2);
+          c.fillStyle = "#996b1d";
+          c.fill();
+          c.beginPath();
+          c.arc(px, py, pR, 0, Math.PI * 2);
+          c.fillStyle = "#0b0502";
+          c.fill();
+          c.lineWidth = 1.2;
+          c.strokeStyle = "#e6b84c";
+          c.stroke();
+        });
+
+        // Bottom & Top baseline accents
+        c.strokeStyle = "rgba(69, 26, 3, 0.55)";
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(innerX + 34, innerY + innerH - 22);
+        c.lineTo(innerX + innerW - 34, innerY + innerH - 22);
+        c.moveTo(innerX + 34, innerY + 22);
+        c.lineTo(innerX + innerW - 34, innerY + 22);
+        c.stroke();
+
+        // Red-and-Gold Center Mandala
+        const mcx = size * 0.5;
+        const mcy = size * 0.5;
+        c.beginPath();
+        c.arc(mcx, mcy, 34, 0, Math.PI * 2);
+        c.lineWidth = 2;
+        c.strokeStyle = "#9f1239";
+        c.stroke();
+
+        c.save();
+        c.translate(mcx, mcy);
+        for (let p = 0; p < 8; p++) {
+          c.rotate(Math.PI / 4);
+          c.beginPath();
+          c.moveTo(0, -8);
+          c.quadraticCurveTo(6, -19, 0, -30);
+          c.quadraticCurveTo(-6, -19, 0, -8);
+          c.closePath();
+          c.fillStyle = p % 2 === 0 ? "rgba(159, 18, 57, 0.85)" : "rgba(24, 24, 27, 0.82)";
+          c.fill();
+        }
+        c.restore();
+
+        c.beginPath();
+        c.arc(mcx, mcy, 10, 0, Math.PI * 2);
+        c.fillStyle = "#9f1239";
+        c.fill();
+        c.lineWidth = 1.4;
+        c.strokeStyle = "#fbbf24";
+        c.stroke();
+      },
+      ["#fef08a", "#d4a238", "#78350f"]
+    );
+
+    // Subtle motion trail from Striker toward Queen
+    ctx.save();
+    ctx.strokeStyle = "rgba(34, 211, 238, 0.55)";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(74, 152);
+    ctx.lineTo(110, 110);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    function drawMiniCarromDisc(dx, dy, r, kind) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(dx + 2.5, dy + 3.5, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(18, 7, 2, 0.42)";
+      ctx.fill();
+
+      const g = ctx.createRadialGradient(dx - r * 0.3, dy - r * 0.3, 1, dx, dy, r);
+      if (kind === "white") {
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.65, "#f4e0b8");
+        g.addColorStop(1, "#9a6c34");
+      } else if (kind === "black") {
+        g.addColorStop(0, "#52525b");
+        g.addColorStop(0.6, "#1f1f24");
+        g.addColorStop(1, "#09090b");
+      } else if (kind === "queen") {
+        g.addColorStop(0, "#fda4af");
+        g.addColorStop(0.55, "#e11d48");
+        g.addColorStop(1, "#6b0a26");
+      } else {
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.55, "#fef3c7");
+        g.addColorStop(0.84, "#e6b84c");
+        g.addColorStop(1, "#8c5d14");
+      }
+      ctx.beginPath();
+      ctx.arc(dx, dy, r, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle =
+        kind === "queen" || kind === "striker"
+          ? "#fde047"
+          : kind === "white"
+          ? "rgba(120, 72, 24, 0.7)"
+          : "rgba(212, 175, 110, 0.55)";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(dx, dy, r * 0.62, 0, Math.PI * 2);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle =
+        kind === "white"
+          ? "rgba(148, 102, 48, 0.4)"
+          : "rgba(254, 240, 138, 0.35)";
+      ctx.stroke();
+
+      if (kind === "striker") {
+        ctx.save();
+        ctx.translate(dx, dy);
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.25);
+          ctx.lineTo(r * 0.14, -r * 0.54);
+          ctx.lineTo(-r * 0.14, -r * 0.54);
+          ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? "#065f46" : "#b45309";
+          ctx.fill();
+        }
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(dx, dy, r * 0.24, 0, Math.PI * 2);
+        ctx.fillStyle = "#e11d48";
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Dynamic glossy 3D discs around mandala + Ruby Queen + Striker
+    drawMiniCarromDisc(84, 96, 13, "white");
+    drawMiniCarromDisc(134, 88, 13, "black");
+    drawMiniCarromDisc(142, 132, 13, "white");
+    drawMiniCarromDisc(104, 140, 13, "black");
+    drawMiniCarromDisc(110, 110, 14, "queen");
+    drawMiniCarromDisc(72, 152, 17.5, "striker");
+  }
+
   const ICON_RENDERERS = {
     ludo: renderIconLudo,
     snakes: renderIconSnakes,
     screw: renderIconScrew,
     pipe: renderIconPipe,
+    carrom: renderIconCarrom,
     chest: renderIconChest,
   };
 
