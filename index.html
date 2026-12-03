@@ -33,9 +33,14 @@
           <span id="tg-username" class="tg-username">Explorer</span>
         </div>
 
+        <button id="btnOpenSuggest" class="btn-suggest-sm" type="button" aria-label="Suggest a new game">
+          <span aria-hidden="true">💡</span>
+          <span>Suggest Game</span>
+        </button>
+
         <button id="btn-invite" class="btn-share-sm" type="button" aria-label="Share TapZone Arcade">
           <span aria-hidden="true">📣</span>
-          <span>Share</span>
+          <span class="share-label">Share</span>
         </button>
       </div>
     </header>
@@ -50,6 +55,73 @@
       <span class="footer-note">⚡ Instant Play • @TapZoneArcadeBot</span>
     </footer>
   </main>
+
+  <!-- New Game Suggestion Modal -->
+  <div id="suggestModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="suggest-modal-title">
+    <div class="suggest-modal-card">
+      <button id="btnCloseSuggest" class="modal-close-btn" type="button" aria-label="Close suggestion box">✕</button>
+
+      <div class="suggest-modal-head">
+        <h2 id="suggest-modal-title" class="suggest-title">💡 Request a New Game</h2>
+        <p class="suggest-subtitle">Tell us which game we should build next!</p>
+      </div>
+
+      <div class="suggest-chips-section">
+        <span class="suggest-section-label">Popular Picks</span>
+        <div id="suggestChips" class="suggest-chips" role="group" aria-label="Popular game genres">
+          <button type="button" class="suggest-chip" data-game="Chess 3D">Chess 3D</button>
+          <button type="button" class="suggest-chip" data-game="UNO Cards">UNO Cards</button>
+          <button type="button" class="suggest-chip" data-game="Bubble Shooter">Bubble Shooter</button>
+          <button type="button" class="suggest-chip" data-game="8 Ball Pool">8 Ball Pool</button>
+          <button type="button" class="suggest-chip" data-game="Car Racing">Car Racing</button>
+          <button type="button" class="suggest-chip" data-game="Sudoku">Sudoku</button>
+        </div>
+      </div>
+
+      <form id="suggestForm" class="suggest-form" novalidate>
+        <div class="suggest-field">
+          <label class="suggest-label" for="suggestGameInput">Game Name</label>
+          <input
+            id="suggestGameInput"
+            class="suggest-input"
+            type="text"
+            maxlength="60"
+            placeholder="Type game name (e.g., Chess, Carrom, Temple Run)..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="suggest-field">
+          <label class="suggest-label" for="suggestNoteInput">Special Feature (Optional)</label>
+          <input
+            id="suggestNoteInput"
+            class="suggest-input"
+            type="text"
+            maxlength="180"
+            placeholder="Any special feature? (optional)"
+            autocomplete="off"
+          />
+        </div>
+
+        <button id="btnSubmitSuggest" class="btn-suggest-submit" type="submit">
+          🚀 Send to Admin
+        </button>
+      </form>
+
+      <div id="suggestFallbackBox" class="suggest-fallback hidden">
+        <p class="suggest-fallback-text">Saved locally! You can also send it directly via Telegram:</p>
+        <a
+          id="btnSuggestTelegramFallback"
+          class="btn-telegram-fallback"
+          href="https://t.me/TapZoneArcadeBot"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ✈️ Send via Telegram Bot
+        </a>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

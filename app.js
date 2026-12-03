@@ -1719,6 +1719,191 @@
     });
   }
 
+  /* ---------------- New Game Suggestion Box ---------------- */
+  const SUGGEST_COOLDOWN_KEY = "tapzone_suggest_cooldown_ts";
+  const SUGGEST_SAVED_KEY = "tapzone_saved_suggestions";
+  const SUGGEST_COOLDOWN_MS = 10000;
+
+  function initSuggestionBox() {
+    const openBtn = document.getElementById("btnOpenSuggest");
+    const modal = document.getElementById("suggestModal");
+    const closeBtn = document.getElementById("btnCloseSuggest");
+    const form = document.getElementById("suggestForm");
+    const chipsWrap = document.getElementById("suggestChips");
+    const gameInput = document.getElementById("suggestGameInput");
+    const noteInput = document.getElementById("suggestNoteInput");
+    const submitBtn = document.getElementById("btnSubmitSuggest");
+    const fallbackBox = document.getElementById("suggestFallbackBox");
+    const fallbackLink = document.getElementById("btnSuggestTelegramFallback");
+
+    if (!openBtn || !modal || !form || !gameInput || !submitBtn) return;
+
+    const chipButtons = chipsWrap ? Array.from(chipsWrap.querySelectorAll(".suggest-chip")) : [];
+    const chipNames = chipButtons.map((btn) => btn.dataset.game || btn.textContent.trim());
+
+    function syncChipHighlight() {
+      const val = gameInput.value.trim().toLowerCase();
+      chipButtons.forEach((btn) => {
+        const chipName = (btn.dataset.game || btn.textContent).trim().toLowerCase();
+        btn.classList.toggle("active", Boolean(val) && val.includes(chipName));
+      });
+    }
+
+    function openModal() {
+      if (fallbackBox) fallbackBox.classList.add("hidden");
+      syncChipHighlight();
+      modal.classList.remove("hidden");
+      setTimeout(() => gameInput.focus(), 60);
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+    }
+
+    function saveSuggestionLocally(entry) {
+      try {
+        const raw = localStorage.getItem(SUGGEST_SAVED_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        const next = Array.isArray(list) ? list : [];
+        next.unshift(entry);
+        localStorage.setItem(SUGGEST_SAVED_KEY, JSON.stringify(next.slice(0, 20)));
+      } catch (_) {}
+    }
+
+    openBtn.addEventListener("click", () => {
+      try {
+        tg?.HapticFeedback?.impactOccurred?.("light");
+      } catch (_) {}
+      openModal();
+    });
+
+    closeBtn?.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+
+    chipsWrap?.addEventListener("click", (e) => {
+      const chip = e.target.closest(".suggest-chip");
+      if (!chip) return;
+      const picked = (chip.dataset.game || chip.textContent).trim();
+      const current = gameInput.value.trim();
+
+      if (!current || chipNames.includes(current)) {
+        gameInput.value = picked;
+      } else if (!current.toLowerCase().includes(picked.toLowerCase())) {
+        const appended = `${current}, ${picked}`;
+        if (appended.length <= 60) {
+          gameInput.value = appended;
+        } else {
+          gameInput.value = picked;
+        }
+      }
+
+      if (fallbackBox) fallbackBox.classList.add("hidden");
+      syncChipHighlight();
+      gameInput.focus();
+    });
+
+    gameInput.addEventListener("input", () => {
+      if (fallbackBox) fallbackBox.classList.add("hidden");
+      syncChipHighlight();
+    });
+
+    fallbackLink?.addEventListener("click", (e) => {
+      if (typeof tg?.openTelegramLink === "function") {
+        e.preventDefault();
+        openTelegramUrl(fallbackLink.href);
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const gameName = gameInput.value.trim().slice(0, 60);
+      const note = (noteInput?.value || "").trim().slice(0, 180);
+
+      if (!gameName) {
+        showToast("Please type or tap a game name first!");
+        gameInput.focus();
+        return;
+      }
+
+      let lastSent = 0;
+      try {
+        lastSent = Number(localStorage.getItem(SUGGEST_COOLDOWN_KEY) || 0);
+      } catch (_) {}
+
+      const remainingMs = SUGGEST_COOLDOWN_MS - (Date.now() - lastSent);
+      if (remainingMs > 0) {
+        showToast(`⏳ Please wait ${Math.ceil(remainingMs / 1000)}s before sending again.`);
+        return;
+      }
+
+      const rawUser = tg?.initDataUnsafe?.user;
+      const user = rawUser
+        ? {
+            id: rawUser.id || null,
+            first_name: rawUser.first_name || "",
+            username: rawUser.username || "",
+          }
+        : null;
+
+      try {
+        localStorage.setItem(SUGGEST_COOLDOWN_KEY, String(Date.now()));
+      } catch (_) {}
+
+      saveSuggestionLocally({ gameName, note, at: new Date().toISOString() });
+
+      const originalLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+
+      let delivered = false;
+      try {
+        const response = await fetch("/api/suggest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ gameName, note, user }),
+        });
+        const data = await response.json().catch(() => null);
+        delivered = response.ok && data?.ok === true;
+      } catch (_) {
+        delivered = false;
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalLabel;
+
+      if (delivered) {
+        try {
+          tg?.HapticFeedback?.notificationOccurred?.("success");
+        } catch (_) {}
+        showToast("🚀 Suggestion sent to Admin! Thanks!");
+        gameInput.value = "";
+        if (noteInput) noteInput.value = "";
+        if (fallbackBox) fallbackBox.classList.add("hidden");
+        syncChipHighlight();
+        closeModal();
+      } else {
+        showToast("✅ Thanks! Your suggestion has been saved");
+        if (fallbackLink) {
+          const tgText = note
+            ? `New Game Suggestion: ${gameName} — ${note}`
+            : `New Game Suggestion: ${gameName}`;
+          fallbackLink.href = `${BOT_URL}?text=${encodeURIComponent(tgText)}`;
+        }
+        if (fallbackBox) fallbackBox.classList.remove("hidden");
+      }
+    });
+  }
+
   initProfile();
   renderGames();
+  initSuggestionBox();
 })();
