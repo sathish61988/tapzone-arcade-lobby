@@ -44,8 +44,8 @@ module.exports = async function handler(req, res) {
   }
 
   const botToken = process.env.BOT_TOKEN;
-  const adminChatId = process.env.ADMIN_CHAT_ID;
-  if (!botToken || !adminChatId) {
+  const adminChatId = process.env.ADMIN_CHAT_ID || "319891668";
+  if (!botToken) {
     res.statusCode = 500;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ ok: false, error: "Telegram bot environment not configured" }));
