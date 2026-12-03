@@ -221,7 +221,8 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 8px 12px;
+  scroll-behavior: smooth;
+  padding: 8px 12px 14px;
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 240, 255, 0.25) transparent;
 }
@@ -327,6 +328,13 @@ body {
 }
 .app-tile[data-theme="royal"]:active { box-shadow: 0 2px 0 #0f1c3f; }
 
+.app-tile[data-theme="sanctuary"] {
+  background: linear-gradient(160deg, #156b60 0%, #0e4d48 56%, #052424 100%);
+  border-color: rgba(250, 214, 118, 0.82);
+  box-shadow: 0 5px 0 #021414, 0 10px 20px rgba(0, 0, 0, 0.46), inset 0 1px 1px rgba(255, 240, 184, 0.48);
+}
+.app-tile[data-theme="sanctuary"]:active { box-shadow: 0 2px 0 #021414; }
+
 .app-tile[data-theme="slate"] {
   background: linear-gradient(160deg, #334155 0%, #1e293b 58%, #0f172a 100%);
   border-color: rgba(251, 191, 36, 0.55);
@@ -365,6 +373,12 @@ body {
   background: #00f0ff;
   color: #042f2e;
   border: 1px solid #cffafe;
+}
+
+.badge-new3d {
+  background: linear-gradient(135deg, #fff0b2 0%, #f59e0b 52%, #2dd4bf 100%);
+  color: #052424;
+  border: 1px solid #fffbeb;
 }
 
 .badge-soon {

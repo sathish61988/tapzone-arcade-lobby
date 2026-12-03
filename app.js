@@ -58,10 +58,19 @@
       themeColor: "royal",
       comingSoon: false,
     },
+    {
+      title: "Water Sort 3D",
+      badge: "NEW 3D",
+      url: "https://water-sort-3d.vercel.app",
+      iconType: "watersort",
+      themeColor: "sanctuary",
+      comingSoon: false,
+    },
   ];
 
   function getBadgeClass(badge) {
     const key = String(badge || "").toUpperCase();
+    if (key === "NEW 3D") return "badge-new3d";
     if (key === "NEW") return "badge-new";
     if (key === "3D") return "badge-3d";
     if (key === "SOON") return "badge-soon";
@@ -1275,6 +1284,294 @@
     });
   }
 
+  function renderIconWaterSort(ctx, size) {
+    const liquidPal = {
+      ruby: { top: "#ff748e", mid: "#e11d48", deep: "#881337", rim: "#ffe4ea", glow: "rgba(244, 63, 94, 0.58)" },
+      sapphire: { top: "#70b5ff", mid: "#2563eb", deep: "#1e3a8a", rim: "#dbeafe", glow: "rgba(59, 130, 246, 0.56)" },
+      emerald: { top: "#4ade80", mid: "#10b981", deep: "#065f46", rim: "#d1fae5", glow: "rgba(16, 185, 129, 0.58)" },
+      amber: { top: "#ffb357", mid: "#ea580c", deep: "#9a3412", rim: "#ffedd5", glow: "rgba(249, 115, 22, 0.58)" },
+    };
+
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        // Deep Royal Emerald-Teal Sanctuary backdrop
+        const bg = c.createRadialGradient(size * 0.5, size * 0.35, 10, size * 0.5, size * 0.52, w * 0.72);
+        bg.addColorStop(0, "#197b6d");
+        bg.addColorStop(0.55, "#0d4c46");
+        bg.addColorStop(1, "#042020");
+        c.fillStyle = bg;
+        c.fillRect(x, y, w, h);
+
+        // Subtle stained-glass gold conservatory arch tracery
+        c.strokeStyle = "rgba(250, 214, 118, 0.28)";
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(x + 22, y + h);
+        c.lineTo(x + 22, y + 72);
+        c.arc(size * 0.5, y + 72, w * 0.5 - 22, Math.PI, 0, false);
+        c.lineTo(x + w - 22, y + h);
+        c.stroke();
+
+        // Volumetric golden sunbeam sweep
+        c.save();
+        c.translate(x + w * 0.25, y - 12);
+        c.rotate(-0.35);
+        const ray = c.createLinearGradient(0, 0, 56, 0);
+        ray.addColorStop(0, "rgba(255, 244, 198, 0)");
+        ray.addColorStop(0.5, "rgba(253, 228, 148, 0.20)");
+        ray.addColorStop(1, "rgba(255, 244, 198, 0)");
+        c.fillStyle = ray;
+        c.fillRect(0, 0, 56, h + 40);
+        c.restore();
+
+        // 3D Beveled Carrara Marble & Burnished Gold Pedestal Shelf
+        const shLeft = x + 16;
+        const shRight = x + w - 16;
+        const shW = shRight - shLeft;
+        const surfY = y + h - 32;
+        const deckH = 10;
+        const trimH = 7;
+
+        c.fillStyle = "rgba(2, 12, 12, 0.56)";
+        roundRect(c, shLeft + 4, surfY + deckH + trimH - 1, shW - 8, 9, 4);
+        c.fill();
+
+        c.beginPath();
+        c.moveTo(shLeft + 8, surfY);
+        c.lineTo(shRight - 8, surfY);
+        c.lineTo(shRight, surfY + deckH);
+        c.lineTo(shLeft, surfY + deckH);
+        c.closePath();
+        const mG = c.createLinearGradient(0, surfY, 0, surfY + deckH);
+        mG.addColorStop(0, "#ded7c8");
+        mG.addColorStop(0.35, "#faf7f0");
+        mG.addColorStop(1, "#cfc5b2");
+        c.fillStyle = mG;
+        c.fill();
+
+        // Glowing colored caustic pools beneath each crystal tube
+        [
+          { cx: 67, glow: liquidPal.emerald.glow },
+          { cx: 110, glow: liquidPal.sapphire.glow },
+          { cx: 153, glow: liquidPal.amber.glow },
+        ].forEach((pt) => {
+          const cg = c.createRadialGradient(pt.cx, surfY + 5, 2, pt.cx, surfY + 5, 24);
+          cg.addColorStop(0, pt.glow);
+          cg.addColorStop(1, "rgba(255, 255, 255, 0)");
+          c.fillStyle = cg;
+          c.beginPath();
+          c.ellipse(pt.cx, surfY + 5, 24, 4.5, 0, 0, Math.PI * 2);
+          c.fill();
+        });
+
+        roundRect(c, shLeft, surfY + deckH - 0.5, shW, trimH + 0.5, 2.5);
+        const gTrim = c.createLinearGradient(shLeft, 0, shRight, 0);
+        gTrim.addColorStop(0, "#8d5f14");
+        gTrim.addColorStop(0.28, "#f7dd8b");
+        gTrim.addColorStop(0.55, "#fff2c2");
+        gTrim.addColorStop(0.82, "#d49d30");
+        gTrim.addColorStop(1, "#845812");
+        c.fillStyle = gTrim;
+        c.fill();
+      },
+      ["#fff0b5", "#d49f35", "#09443e"]
+    );
+
+    function traceMiniTube(cx, topY, tw, th, insetPx) {
+      const iw = tw - insetPx * 2;
+      const ih = th - insetPx * 1.4;
+      const it = topY + insetPx * 0.4;
+      const r = iw * 0.5;
+      const bodyBot = it + ih - r;
+      ctx.beginPath();
+      ctx.moveTo(cx - r, it);
+      ctx.lineTo(cx - r, bodyBot);
+      ctx.arc(cx, bodyBot, r, Math.PI, 0, true);
+      ctx.lineTo(cx + r, it);
+      ctx.closePath();
+    }
+
+    function drawMiniCrystalTube(cx, topY, tw, th, layers, cork, beam, tilt) {
+      if (beam) {
+        ctx.save();
+        const bCy = topY + th * 0.45;
+        const bg = ctx.createRadialGradient(cx, bCy, 4, cx, bCy, tw * 1.35);
+        bg.addColorStop(0, "rgba(253, 232, 152, 0.40)");
+        bg.addColorStop(0.6, "rgba(250, 212, 108, 0.14)");
+        bg.addColorStop(1, "rgba(250, 212, 108, 0)");
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.ellipse(cx, bCy, tw * 1.35, th * 0.88, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(cx, topY + th * 0.5);
+      ctx.rotate(tilt || 0);
+      ctx.translate(-cx, -(topY + th * 0.5));
+
+      // Back glass body
+      traceMiniTube(cx, topY, tw, th, 0);
+      const backG = ctx.createLinearGradient(cx - tw * 0.5, 0, cx + tw * 0.5, 0);
+      backG.addColorStop(0, "rgba(180, 238, 232, 0.25)");
+      backG.addColorStop(0.3, "rgba(255, 255, 255, 0.36)");
+      backG.addColorStop(0.8, "rgba(160, 224, 218, 0.14)");
+      backG.addColorStop(1, "rgba(180, 238, 232, 0.28)");
+      ctx.fillStyle = backG;
+      ctx.fill();
+
+      // Liquid layers clipped inside bore
+      ctx.save();
+      traceMiniTube(cx, topY, tw, th, 2.4);
+      ctx.clip();
+      const usableH = th * 0.80;
+      const liqBottom = topY + th * 0.975;
+      const unitH = usableH / 4;
+      const hw = tw * 0.56;
+
+      layers.forEach((key, idx) => {
+        const p = liquidPal[key];
+        const yBot = liqBottom - idx * unitH;
+        const yTop = yBot - unitH;
+        const lg = ctx.createLinearGradient(cx - hw, 0, cx + hw, 0);
+        lg.addColorStop(0, p.deep);
+        lg.addColorStop(0.28, p.mid);
+        lg.addColorStop(0.5, p.top);
+        lg.addColorStop(1, p.deep);
+        ctx.fillStyle = lg;
+        ctx.fillRect(cx - hw, yTop, hw * 2, unitH + (idx === 0 ? 14 : 1));
+
+        if (idx === layers.length - 1) {
+          ctx.fillStyle = p.rim;
+          ctx.beginPath();
+          ctx.ellipse(cx, yTop, hw * 0.92, 2.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = "rgba(255,255,255,0.34)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - hw, yTop);
+          ctx.lineTo(cx + hw, yTop);
+          ctx.stroke();
+        }
+      });
+
+      // Shimmering micro-bubbles
+      [[-0.22, 0.22, 1.5], [0.18, 0.42, 1.2], [-0.08, 0.65, 1.6], [0.14, 0.8, 1.1]].forEach(([rx, ry, br]) => {
+        const bx = cx + rx * tw * 0.65;
+        const by = liqBottom - ry * (layers.length * unitH - 6);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Specular highlight streaks
+      ctx.save();
+      traceMiniTube(cx, topY, tw, th, 0);
+      ctx.clip();
+      const sL = ctx.createLinearGradient(cx - tw * 0.45, 0, cx - tw * 0.14, 0);
+      sL.addColorStop(0, "rgba(255,255,255,0)");
+      sL.addColorStop(0.45, "rgba(255,255,255,0.58)");
+      sL.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sL;
+      ctx.fillRect(cx - tw * 0.45, topY, tw * 0.32, th);
+      ctx.restore();
+
+      // Outer glass rim
+      traceMiniTube(cx, topY, tw, th, 0);
+      ctx.strokeStyle = cork ? "rgba(250, 216, 118, 0.94)" : "rgba(225, 244, 240, 0.72)";
+      ctx.lineWidth = cork ? 1.8 : 1.4;
+      ctx.stroke();
+
+      // Glass lip collar
+      const lipW = tw * 1.14;
+      const lipH = 6.2;
+      const lipX = cx - lipW * 0.5;
+      const lipY = topY - lipH * 0.45;
+      const lGrad = ctx.createLinearGradient(lipX, lipY, lipX + lipW, lipY + lipH);
+      lGrad.addColorStop(0, "rgba(255,255,255,0.95)");
+      lGrad.addColorStop(0.5, "rgba(212,244,240,0.78)");
+      lGrad.addColorStop(1, "rgba(232,194,98,0.84)");
+      roundRect(ctx, lipX, lipY, lipW, lipH, lipH * 0.5);
+      ctx.fillStyle = lGrad;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(247, 214, 116, 0.88)";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // Gold-rimmed cork stopper
+      if (cork) {
+        const ctW = tw * 0.82;
+        const cbW = tw * 0.64;
+        const ch = 10.5;
+        const cbY = topY + 1.5;
+        const ctY = cbY - ch;
+        const cg = ctx.createLinearGradient(cx - ctW * 0.5, 0, cx + ctW * 0.5, 0);
+        cg.addColorStop(0, "#966534");
+        cg.addColorStop(0.4, "#deb078");
+        cg.addColorStop(1, "#7c4e22");
+        ctx.beginPath();
+        ctx.moveTo(cx - ctW * 0.5, ctY + 2);
+        ctx.lineTo(cx + ctW * 0.5, ctY + 2);
+        ctx.lineTo(cx + cbW * 0.5, cbY);
+        ctx.lineTo(cx - cbW * 0.5, cbY);
+        ctx.closePath();
+        ctx.fillStyle = cg;
+        ctx.fill();
+
+        const capW = ctW * 1.1;
+        const capH = 4.8;
+        const capG = ctx.createLinearGradient(cx - capW * 0.5, 0, cx + capW * 0.5, 0);
+        capG.addColorStop(0, "#a67418");
+        capG.addColorStop(0.4, "#fff0b2");
+        capG.addColorStop(1, "#875b10");
+        roundRect(ctx, cx - capW * 0.5, ctY - capH * 0.42, capW, capH, capH * 0.45);
+        ctx.fillStyle = capG;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 251, 232, 0.94)";
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // 3 Gleaming 3D Crystal Tubes on the Marble-Gold Pedestal Shelf
+    drawMiniCrystalTube(67, 68, 32, 108, ["emerald", "emerald", "emerald", "emerald"], true, true, -0.02);
+    drawMiniCrystalTube(110, 62, 33, 114, ["sapphire", "amber", "ruby", "emerald"], false, false, 0);
+    drawMiniCrystalTube(153, 70, 32, 106, ["amber", "ruby", "sapphire"], false, false, 0.04);
+
+    // Golden Sanctuary Sparkles
+    [
+      [44, 58, 6.5, "#fff1b8"],
+      [88, 52, 5.5, "#fde68a"],
+      [172, 58, 6, "#ffe4ea"],
+    ].forEach(([sx, sy, sz, col]) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.lineTo(sz * 0.3, -sz * 0.3);
+      ctx.lineTo(sz, 0);
+      ctx.lineTo(sz * 0.3, sz * 0.3);
+      ctx.lineTo(0, sz);
+      ctx.lineTo(-sz * 0.3, sz * 0.3);
+      ctx.lineTo(-sz, 0);
+      ctx.lineTo(-sz * 0.3, -sz * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
   const ICON_RENDERERS = {
     ludo: renderIconLudo,
     snakes: renderIconSnakes,
@@ -1282,11 +1579,13 @@
     pipe: renderIconPipe,
     carrom: renderIconCarrom,
     sweet: renderIconSweet,
+    watersort: renderIconWaterSort,
     chest: renderIconChest,
   };
 
   function getBadgeClass(badge) {
     const key = String(badge || "").toUpperCase();
+    if (key === "NEW 3D") return "badge-new3d";
     if (key === "NEW") return "badge-new";
     if (key === "3D") return "badge-3d";
     if (key === "SOON") return "badge-soon";
