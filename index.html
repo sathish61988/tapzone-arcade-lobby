@@ -14,38 +14,45 @@
   <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
 
   <main class="lobby-shell">
-    <header class="lobby-header">
-      <div class="brand-pill">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span>TELEGRAM MINI ARCADE</span>
+    <!-- Ultra-Slim Top Header -->
+    <header class="top-bar">
+      <div class="brand-compact">
+        <div class="brand-orb" aria-hidden="true">🎮</div>
+        <div class="brand-names">
+          <h1 class="brand-title">
+            <span class="neon-cyan">TAPZONE</span>
+            <span class="neon-magenta">ARCADE</span>
+          </h1>
+        </div>
       </div>
-      <h1 class="brand-title">
-        <span class="neon-cyan">TAPZONE</span>
-        <span class="neon-magenta">ARCADE</span>
-      </h1>
-      <p class="brand-subtitle">Instant-play neon games. Zero downloads, pure reflex &amp; logic.</p>
-      <div class="stats-strip" aria-label="Arcade highlights">
-        <span class="stat-chip">⚡ 5 Featured Games</span>
-        <span class="stat-chip">🏆 Instant Play</span>
+
+      <div class="header-right">
+        <div class="tg-user-pill" title="Player Profile">
+          <img id="tg-avatar" class="tg-avatar hidden" alt="Avatar" />
+          <span id="tg-avatar-fallback" class="tg-avatar-fallback">⚡</span>
+          <span id="tg-username" class="tg-username">Explorer</span>
+        </div>
+
+        <button id="btn-invite" class="btn-share-sm" type="button" aria-label="Share TapZone Arcade">
+          <span aria-hidden="true">📣</span>
+          <span>Share</span>
+        </button>
       </div>
     </header>
 
-    <section class="games-section" aria-label="Featured Games">
-      <div class="section-head">
-        <h2 class="section-title">FEATURED GAMES</h2>
-        <span class="section-count">5 LIVE</span>
-      </div>
+    <!-- 2x3 Compact 3D Squircle App Icon Grid -->
+    <section class="games-stage" aria-label="Games Launcher">
       <div id="games-list" class="games-grid"></div>
     </section>
 
+    <!-- Slim Footer -->
     <footer class="lobby-footer">
-      <button id="btn-invite" class="btn-invite" type="button">
-        <span class="btn-invite-ico" aria-hidden="true">📣</span>
-        <span>INVITE FRIENDS</span>
-      </button>
-      <p class="footer-note">Share @TapZoneArcadeBot with your squad</p>
+      <span class="footer-note">⚡ Instant Play • @TapZoneArcadeBot</span>
     </footer>
   </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>

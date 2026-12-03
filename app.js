@@ -10,54 +10,191 @@
 
   const GAMES = [
     {
+      id: "ludo-express",
+      title: "Ludo Express",
+      badge: "LIVE",
+      badgeClass: "badge-live",
+      tileClass: "tile-ludo",
+      url: "https://t.me/TapZoneArcadeBot/ludoexpress",
+      iconSvg: `
+        <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="ludo-wood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef3c7"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <rect x="10" y="14" width="80" height="76" rx="16" fill="#78350f"/>
+          <rect x="10" y="10" width="80" height="76" rx="16" fill="url(#ludo-wood)" stroke="#fffbeb" stroke-width="2.5"/>
+          <rect x="17" y="17" width="30" height="28" rx="6" fill="#ef4444"/>
+          <rect x="53" y="17" width="30" height="28" rx="6" fill="#22c55e"/>
+          <rect x="17" y="51" width="30" height="28" rx="6" fill="#3b82f6"/>
+          <rect x="53" y="51" width="30" height="28" rx="6" fill="#eab308"/>
+          <polygon points="50,36 62,48 50,60 38,48" fill="#fef08a" stroke="#78350f" stroke-width="2"/>
+          <g transform="translate(65, 58)">
+            <rect x="-14" y="-14" width="28" height="28" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+            <circle cx="-6" cy="-6" r="2.6" fill="#1e293b"/>
+            <circle cx="6" cy="-6" r="2.6" fill="#1e293b"/>
+            <circle cx="0" cy="0" r="3" fill="#dc2626"/>
+            <circle cx="-6" cy="6" r="2.6" fill="#1e293b"/>
+            <circle cx="6" cy="6" r="2.6" fill="#1e293b"/>
+          </g>
+        </svg>`,
+    },
+    {
+      id: "snakes-ladders",
+      title: "Snakes & Ladders",
+      badge: "NEW",
+      badgeClass: "badge-new",
+      tileClass: "tile-snakes",
+      url: "https://snakes-and-ladders-two-swart.vercel.app",
+      iconSvg: `
+        <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <g transform="translate(68,52) rotate(14)">
+            <line x1="-10" y1="-34" x2="-10" y2="34" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
+            <line x1="10" y1="-34" x2="10" y2="34" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
+            <line x1="-10" y1="-18" x2="10" y2="-18" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="-10" y1="0" x2="10" y2="0" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="-10" y1="18" x2="10" y2="18" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="-10" y1="-34" x2="-10" y2="34" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="10" y1="-34" x2="10" y2="34" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="-10" y1="-18" x2="10" y2="-18" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="-10" y1="0" x2="10" y2="0" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="-10" y1="18" x2="10" y2="18" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <path d="M 24 76 C 10 62, 52 54, 34 38 C 22 28, 36 16, 40 20" fill="none" stroke="#064e3b" stroke-width="15" stroke-linecap="round"/>
+          <path d="M 24 76 C 10 62, 52 54, 34 38 C 22 28, 36 16, 40 20" fill="none" stroke="#4ade80" stroke-width="10" stroke-linecap="round"/>
+          <ellipse cx="40" cy="22" rx="12" ry="10" fill="#22c55e" stroke="#fde047" stroke-width="2"/>
+          <circle cx="36" cy="20" r="2.6" fill="#fef08a"/>
+          <circle cx="44" cy="20" r="2.6" fill="#fef08a"/>
+          <circle cx="36" cy="20" r="1.2" fill="#111827"/>
+          <circle cx="44" cy="20" r="1.2" fill="#111827"/>
+          <path d="M 48 25 L 58 29" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+    },
+    {
       id: "screw-jam",
-      title: "Screw Jam: Unbolt Master",
-      genre: "Puzzle",
-      accent: "gold",
-      description: "Unbolt layered plates in the right order before the workshop timer runs out.",
-      cover: "assets/screw-jam.png",
+      title: "Screw Jam",
+      badge: "3D",
+      badgeClass: "badge-3d",
+      tileClass: "tile-screw",
       url: "https://t.me/TapZoneArcadeBot/play",
+      iconSvg: `
+        <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <rect x="14" y="20" width="72" height="58" rx="14" fill="#7c2d12"/>
+          <rect x="14" y="16" width="72" height="58" rx="14" fill="#fed7aa" stroke="#fff7ed" stroke-width="2.5"/>
+          <rect x="22" y="24" width="56" height="42" rx="10" fill="#f97316"/>
+          <g fill="#fde047" stroke="#78350f" stroke-width="2">
+            <circle cx="32" cy="34" r="9"/>
+            <circle cx="68" cy="34" r="9"/>
+            <circle cx="50" cy="56" r="10"/>
+          </g>
+          <g stroke="#78350f" stroke-width="2.4" stroke-linecap="round">
+            <line x1="28" y1="34" x2="36" y2="34"/>
+            <line x1="32" y1="30" x2="32" y2="38"/>
+            <line x1="64" y1="34" x2="72" y2="34"/>
+            <line x1="45" y1="56" x2="55" y2="56"/>
+            <line x1="50" y1="51" x2="50" y2="61"/>
+          </g>
+        </svg>`,
     },
     {
       id: "neon-pipe",
       title: "Neon Pipe Flow",
-      genre: "Logic",
-      accent: "cyan",
-      description: "Rotate cybernetic conduits to route pressurized plasma to the core outlet.",
-      cover: "assets/neon-pipe.png",
+      badge: "LIVE",
+      badgeClass: "badge-live",
+      tileClass: "tile-pipe",
       url: "https://t.me/TapZoneArcadeBot/neonpipe",
+      iconSvg: `
+        <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M 16 30 L 42 30 Q 56 30 56 44 L 56 58 Q 56 72 70 72 L 84 72" fill="none" stroke="#083344" stroke-width="20" stroke-linecap="round"/>
+          <path d="M 16 30 L 42 30 Q 56 30 56 44 L 56 58 Q 56 72 70 72 L 84 72" fill="none" stroke="#00f0ff" stroke-width="11" stroke-linecap="round"/>
+          <path d="M 16 30 L 42 30 Q 56 30 56 44 L 56 58 Q 56 72 70 72 L 84 72" fill="none" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="24" cy="70" r="12" fill="#ec4899" stroke="#fbcfe8" stroke-width="2.5"/>
+          <circle cx="76" cy="28" r="12" fill="#22c55e" stroke="#bbf7d0" stroke-width="2.5"/>
+          <circle cx="56" cy="50" r="9" fill="#fde047" stroke="#fffbeb" stroke-width="2"/>
+        </svg>`,
     },
     {
       id: "river-rush",
-      title: "River Rush: Boat Adventure",
-      genre: "3D Action",
-      accent: "magenta",
-      description: "Dodge rapids, collect coins, and upgrade speedboats through wild river canyons.",
-      cover: "assets/river-rush.png",
+      title: "River Rush",
+      badge: "3D",
+      badgeClass: "badge-3d",
+      tileClass: "tile-river",
       url: "https://t.me/TapZoneArcadeBot/riverrush",
+      iconSvg: `
+        <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M 14 74 Q 34 62 50 74 T 86 74" fill="none" stroke="#a5f3fc" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 20 84 Q 38 74 54 84 T 82 84" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
+          <g transform="translate(50, 48) rotate(-8)">
+            <path d="M 0 -30 L 20 18 Q 0 26 -20 18 Z" fill="#fef08a" stroke="#fffbeb" stroke-width="2.5"/>
+            <path d="M 0 -22 L 11 12 L -11 12 Z" fill="#38bdf8"/>
+            <rect x="-6" y="14" width="12" height="10" rx="3" fill="#dc2626"/>
+          </g>
+        </svg>`,
     },
     {
-      id: "ludo-express",
-      title: "Ludo Express",
-      genre: "Multiplayer",
-      accent: "gold",
-      description: "Roll, hop, and crown! Play live with friends via Telegram link, Pass & Play, or Smart Bots.",
-      cover: "ludo-express.png",
-      url: "https://t.me/TapZoneArcadeBot/ludoexpress",
-    },
-    {
-      id: "snakes-ladders",
-      title: "Snakes & Ladders: Jungle Quest",
-      genre: "3D LIVE MULTIPLAYER",
-      accent: "emerald",
-      description: "3D Royal Jungle board with Live P2P Friends, Smart Bots & Pass & Play.",
-      cover: "assets/snakes-ladders.png",
-      url: "https://snakes-and-ladders-two-swart.vercel.app",
+      id: "coming-soon",
+      title: "Coming Soon",
+      badge: "SOON",
+      badgeClass: "badge-soon",
+      tileClass: "tile-soon",
+      url: null,
+      iconSvg: `
+        <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="chest-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <rect x="16" y="34" width="68" height="44" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
+          <path d="M 16 42 Q 16 20 50 20 Q 84 20 84 42 Z" fill="#92400e" stroke="#fde047" stroke-width="3"/>
+          <rect x="16" y="40" width="68" height="7" fill="url(#chest-gold)"/>
+          <circle cx="50" cy="48" r="9" fill="url(#chest-gold)" stroke="#451a03" stroke-width="2"/>
+          <circle cx="50" cy="46" r="2.5" fill="#451a03"/>
+          <rect x="48.5" y="47" width="3" height="5" fill="#451a03"/>
+          <path d="M 78 16 L 80 21 L 85 23 L 80 25 L 78 30 L 76 25 L 71 23 L 76 21 Z" fill="#fef08a"/>
+          <path d="M 24 14 L 25.5 18 L 29.5 19.5 L 25.5 21 L 24 25 L 22.5 21 L 18.5 19.5 L 22.5 18 Z" fill="#fef08a"/>
+        </svg>`,
     },
   ];
 
   const BOT_URL = "https://t.me/TapZoneArcadeBot";
-  const SHARE_TEXT = "Play 5 instant neon arcade games on TapZone Arcade!";
+  const SHARE_TEXT = "Play instant 3D & neon arcade games on TapZone Arcade!";
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    if (toastTimer) clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.classList.remove("hidden");
+    toastTimer = setTimeout(() => {
+      toast.classList.add("hidden");
+    }, 2400);
+  }
+
+  function initProfile() {
+    const user = tg?.initDataUnsafe?.user;
+    const nameEl = document.getElementById("tg-username");
+    const avatarEl = document.getElementById("tg-avatar");
+    const fallbackEl = document.getElementById("tg-avatar-fallback");
+    if (!nameEl) return;
+
+    if (user) {
+      const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ").trim();
+      const displayName = fullName || user.username || "Explorer";
+      nameEl.textContent = displayName;
+      if (user.photo_url && avatarEl && fallbackEl) {
+        avatarEl.src = user.photo_url;
+        avatarEl.classList.remove("hidden");
+        fallbackEl.classList.add("hidden");
+      } else if (fallbackEl) {
+        fallbackEl.textContent = displayName.charAt(0).toUpperCase() || "⚡";
+      }
+    }
+  }
 
   function openTelegramUrl(url) {
     try {
@@ -74,49 +211,35 @@
     window.location.href = url;
   }
 
-  function createFallbackSvg(title, accent) {
-    const color = accent === "gold" ? "#ffd166" : accent === "magenta" ? "#ff2e97" : "#00f0ff";
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-      <rect width="640" height="360" fill="#0d1326"/>
-      <circle cx="320" cy="180" r="110" fill="${color}" fill-opacity="0.16"/>
-      <text x="320" y="190" fill="${color}" font-family="sans-serif" font-size="26" font-weight="800" text-anchor="middle">${title}</text>
-    </svg>`;
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  }
-
   function renderGames() {
     const container = document.getElementById("games-list");
     if (!container) return;
 
     container.innerHTML = "";
     for (const game of GAMES) {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "game-card";
-      card.setAttribute("aria-label", `Play ${game.title}`);
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = `app-tile ${game.tileClass}`;
+      tile.setAttribute("aria-label", game.url ? `Play ${game.title}` : `${game.title}`);
 
-      card.innerHTML = `
-        <div class="game-cover-wrap">
-          <img class="game-cover" src="${game.cover}" alt="${game.title}" loading="eager" />
-          <div class="game-cover-scrim" aria-hidden="true"></div>
-          <span class="genre-badge" data-accent="${game.accent}">${game.genre}</span>
-        </div>
-        <div class="game-body">
-          <div class="game-meta">
-            <h3 class="game-title">${game.title}</h3>
-            <p class="game-desc">${game.description}</p>
-          </div>
-          <span class="btn-play">▶ PLAY</span>
-        </div>
+      tile.innerHTML = `
+        <span class="tile-badge ${game.badgeClass}">${game.badge}</span>
+        <div class="tile-icon-wrap">${game.iconSvg}</div>
+        <span class="tile-title">${game.title}</span>
       `;
 
-      const img = card.querySelector(".game-cover");
-      img.addEventListener("error", () => {
-        img.src = createFallbackSvg(game.title, game.accent);
-      }, { once: true });
+      tile.addEventListener("click", () => {
+        if (!game.url) {
+          try {
+            tg?.HapticFeedback?.notificationOccurred?.("warning");
+          } catch (_) {}
+          showToast("🎁 New game launching soon!");
+          return;
+        }
+        openTelegramUrl(game.url);
+      });
 
-      card.addEventListener("click", () => openTelegramUrl(game.url));
-      container.appendChild(card);
+      container.appendChild(tile);
     }
   }
 
@@ -128,5 +251,6 @@
     });
   }
 
+  initProfile();
   renderGames();
 })();
