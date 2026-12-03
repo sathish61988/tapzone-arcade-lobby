@@ -65,7 +65,7 @@ body {
 .bg-glow-cyan { top: -110px; left: -90px; background: var(--cyan); }
 .bg-glow-magenta { bottom: -110px; right: -90px; background: var(--magenta); }
 
-/* Zero-Scroll Single-Screen App Shell */
+/* Zero-Scroll outer shell; middle games container handles Smart Auto-Scroll */
 .lobby-shell {
   position: relative;
   z-index: 1;
@@ -75,18 +75,13 @@ body {
   max-height: 100dvh;
   overflow: hidden;
   margin: 0 auto;
-  padding:
-    max(10px, var(--safe-top))
-    max(12px, var(--safe-right))
-    max(10px, var(--safe-bottom))
-    max(12px, var(--safe-left));
+  padding: max(8px, var(--safe-top)) 0 max(8px, var(--safe-bottom));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
 }
 
-/* Ultra-Slim Top Header */
+/* Ultra-Slim Fixed Top Header */
 .top-bar {
   display: flex;
   align-items: center;
@@ -94,6 +89,7 @@ body {
   gap: 8px;
   flex-shrink: 0;
   min-height: 38px;
+  padding: 0 max(12px, var(--safe-right)) 4px max(12px, var(--safe-left));
 }
 
 .brand-compact {
@@ -206,32 +202,34 @@ body {
   transform: scale(0.95);
 }
 
-/* 2x3 Compact App Icon Grid */
+/* 2-Column Smart Auto-Scroll App Icon Grid */
 .games-stage {
-  flex: 1 1 auto;
+  flex: 1;
   min-height: 0;
   min-width: 0;
   width: 100%;
-  display: flex;
-  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 240, 255, 0.25) transparent;
 }
 
 .games-grid {
-  flex: 1 1 auto;
-  min-height: 0;
   min-width: 0;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  align-content: start;
 }
 
 .app-tile {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 0;
+  height: calc((100dvh - 135px - var(--safe-top) - var(--safe-bottom)) / 3);
+  min-height: 120px;
   min-width: 0;
   border-radius: 22px;
   padding: 10px 8px 9px;
@@ -263,48 +261,48 @@ body {
   transform: translateY(3px);
 }
 
-/* Per-Game Glossy 3D Squircle Themes */
-.tile-ludo {
+/* Data-Driven Theme Colors */
+.app-tile[data-theme="gold"] {
   background: linear-gradient(160deg, #f59e0b 0%, #b45309 55%, #78350f 100%);
   border-color: rgba(253, 224, 71, 0.72);
   box-shadow: 0 5px 0 #451a03, 0 10px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.45);
 }
-.tile-ludo:active { box-shadow: 0 2px 0 #451a03; }
+.app-tile[data-theme="gold"]:active { box-shadow: 0 2px 0 #451a03; }
 
-.tile-snakes {
+.app-tile[data-theme="emerald"] {
   background: linear-gradient(160deg, #22c55e 0%, #15803d 55%, #064e3b 100%);
   border-color: rgba(134, 239, 172, 0.75);
   box-shadow: 0 5px 0 #052e16, 0 10px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.45);
 }
-.tile-snakes:active { box-shadow: 0 2px 0 #052e16; }
+.app-tile[data-theme="emerald"]:active { box-shadow: 0 2px 0 #052e16; }
 
-.tile-screw {
+.app-tile[data-theme="orange"] {
   background: linear-gradient(160deg, #fb923c 0%, #ea580c 55%, #9a3412 100%);
   border-color: rgba(254, 215, 170, 0.7);
   box-shadow: 0 5px 0 #431407, 0 10px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.45);
 }
-.tile-screw:active { box-shadow: 0 2px 0 #431407; }
+.app-tile[data-theme="orange"]:active { box-shadow: 0 2px 0 #431407; }
 
-.tile-pipe {
+.app-tile[data-theme="cyan"] {
   background: linear-gradient(160deg, #06b6d4 0%, #0284c7 55%, #1e3a8a 100%);
   border-color: rgba(165, 243, 252, 0.72);
   box-shadow: 0 5px 0 #0f172a, 0 10px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.45);
 }
-.tile-pipe:active { box-shadow: 0 2px 0 #0f172a; }
+.app-tile[data-theme="cyan"]:active { box-shadow: 0 2px 0 #0f172a; }
 
-.tile-river {
+.app-tile[data-theme="magenta"] {
   background: linear-gradient(160deg, #ec4899 0%, #be185d 55%, #701a75 100%);
   border-color: rgba(251, 207, 232, 0.72);
   box-shadow: 0 5px 0 #4a044e, 0 10px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.45);
 }
-.tile-river:active { box-shadow: 0 2px 0 #4a044e; }
+.app-tile[data-theme="magenta"]:active { box-shadow: 0 2px 0 #4a044e; }
 
-.tile-soon {
+.app-tile[data-theme="slate"] {
   background: linear-gradient(160deg, #334155 0%, #1e293b 58%, #0f172a 100%);
   border-color: rgba(251, 191, 36, 0.55);
   box-shadow: 0 5px 0 #020617, 0 10px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25);
 }
-.tile-soon:active { box-shadow: 0 2px 0 #020617; }
+.app-tile[data-theme="slate"]:active { box-shadow: 0 2px 0 #020617; }
 
 /* Corner Pill Badge */
 .tile-badge {
@@ -381,6 +379,7 @@ body {
   flex-shrink: 0;
   text-align: center;
   line-height: 1.1;
+  padding: 4px 12px 0;
 }
 
 .footer-note {
