@@ -51,12 +51,12 @@
       comingSoon: false,
     },
     {
-      title: "Coming Soon",
-      badge: "SOON",
-      url: "",
-      iconType: "chest",
-      themeColor: "slate",
-      comingSoon: true,
+      title: "Sweet Block Blast",
+      badge: "NEW",
+      url: "https://sweet-block-blast.vercel.app",
+      iconType: "sweet",
+      themeColor: "royal",
+      comingSoon: false,
     },
   ];
 
@@ -1057,12 +1057,231 @@
     drawMiniCarromDisc(72, 152, 17.5, "striker");
   }
 
+  function renderIconSweet(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        // Vibrant royal-blue arcade backdrop
+        const bg = c.createRadialGradient(size * 0.5, size * 0.35, 10, size * 0.5, size * 0.52, w * 0.72);
+        bg.addColorStop(0, "#3b82f6");
+        bg.addColorStop(0.55, "#1d4ed8");
+        bg.addColorStop(1, "#1e3a8a");
+        c.fillStyle = bg;
+        c.fillRect(x, y, w, h);
+
+        // Sunken midnight-navy 8x8 puzzle board well
+        const bw = w * 0.78;
+        const bx = x + (w - bw) * 0.5;
+        const by = y + (h - bw) * 0.5 + 4;
+        roundRect(c, bx - 4, by - 4, bw + 8, bw + 8, 16);
+        const rim = c.createLinearGradient(bx, by, bx + bw, by + bw);
+        rim.addColorStop(0, "#fde047");
+        rim.addColorStop(0.5, "#fb7185");
+        rim.addColorStop(1, "#60a5fa");
+        c.fillStyle = rim;
+        c.fill();
+
+        roundRect(c, bx, by, bw, bw, 13);
+        c.fillStyle = "#0f1c3f";
+        c.fill();
+
+        // Subtle 8x8 cell pockets
+        const pad = 6;
+        const cs = (bw - pad * 2) / 8;
+        for (let r = 0; r < 8; r++) {
+          for (let col = 0; col < 8; col++) {
+            const alt = (Math.floor(r / 4) + Math.floor(col / 4)) % 2 === 0;
+            c.fillStyle = alt ? "#152658" : "#111f48";
+            roundRect(c, bx + pad + col * cs + 0.8, by + pad + r * cs + 0.8, cs - 1.6, cs - 1.6, 2.5);
+            c.fill();
+          }
+        }
+
+        // Subtle golden-cyan energy shimmer along middle row
+        const beam = c.createLinearGradient(bx, by + bw * 0.5, bx + bw, by + bw * 0.5);
+        beam.addColorStop(0, "rgba(34, 211, 238, 0)");
+        beam.addColorStop(0.5, "rgba(253, 224, 71, 0.35)");
+        beam.addColorStop(1, "rgba(34, 211, 238, 0)");
+        c.fillStyle = beam;
+        c.fillRect(bx + 4, by + pad + cs * 3, bw - 8, cs * 2);
+      },
+      ["#fef08a", "#fb7185", "#1d4ed8"]
+    );
+
+    function drawMiniDessert(dx, dy, s, theme, tilt) {
+      const r = s * 0.22;
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(tilt);
+
+      // Drop shadow
+      ctx.fillStyle = "rgba(4, 9, 28, 0.52)";
+      roundRect(ctx, -s * 0.5, -s * 0.5 + s * 0.1, s, s, r);
+      ctx.fill();
+
+      // 3D bottom lip
+      const faceH = s * 0.92;
+      ctx.fillStyle = theme === "donut" ? "#7c2d12" : theme === "icecream" ? "#78350f" : theme === "chocolate" ? "#1e0b04" : "#92400e";
+      roundRect(ctx, -s * 0.5, -s * 0.5 + s * 0.08, s, faceH, r);
+      ctx.fill();
+
+      const x = -s * 0.5;
+      const y = -s * 0.5;
+
+      if (theme === "donut") {
+        const g = ctx.createLinearGradient(x, y, x, y + faceH);
+        g.addColorStop(0, "#fde68a"); g.addColorStop(0.6, "#f59e0b"); g.addColorStop(1, "#b45309");
+        ctx.fillStyle = g; roundRect(ctx, x, y, s, faceH, r); ctx.fill();
+
+        const p = s * 0.07;
+        const glaze = ctx.createLinearGradient(x + p, y + p, x + s - p, y + faceH * 0.9);
+        glaze.addColorStop(0, "#fecdd3"); glaze.addColorStop(0.35, "#fb7185"); glaze.addColorStop(1, "#be123c");
+        ctx.fillStyle = glaze; roundRect(ctx, x + p, y + p * 0.7, s - p * 2, faceH * 0.84, r * 0.82); ctx.fill();
+
+        ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.arc(0, -s * 0.04, s * 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f1c3f"; ctx.beginPath(); ctx.arc(0, -s * 0.04, s * 0.155, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = "rgba(255,255,255,0.78)"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(0, -s * 0.04, s * 0.28, -2.5, -1.4); ctx.stroke();
+
+        [[-0.25,-0.22,"#fef08a"], [0.25,-0.19,"#38bdf8"], [-0.24,0.16,"#ffffff"], [0.24,0.17,"#a7f3d0"]].forEach(([sx, sy, col], idx) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(sx * s - 2, sy * s - 1); ctx.lineTo(sx * s + 2, sy * s + (idx % 2 ? -1 : 1)); ctx.stroke();
+        });
+      } else if (theme === "icecream") {
+        const cg = ctx.createLinearGradient(x, y, x, y + faceH);
+        cg.addColorStop(0, "#fde68a"); cg.addColorStop(0.6, "#d97706"); cg.addColorStop(1, "#92400e");
+        ctx.fillStyle = cg; roundRect(ctx, x, y, s, faceH, r); ctx.fill();
+
+        const p = s * 0.065;
+        ctx.save();
+        roundRect(ctx, x + p, y + p * 0.7, s - p * 2, faceH * 0.82, r * 0.84);
+        ctx.clip();
+        const mg = ctx.createLinearGradient(x, y, x + s, y + faceH);
+        mg.addColorStop(0, "#d1fae5"); mg.addColorStop(0.5, "#34d399"); mg.addColorStop(1, "#059669");
+        ctx.fillStyle = mg; ctx.fillRect(x, y, s, faceH);
+        ctx.fillStyle = "#f472b6";
+        ctx.beginPath();
+        ctx.moveTo(x, y + faceH * 0.45);
+        ctx.quadraticCurveTo(0, y + faceH * 0.2, x + s, y + faceH * 0.35);
+        ctx.lineTo(x + s, y + faceH * 0.56);
+        ctx.quadraticCurveTo(0, y + faceH * 0.4, x, y + faceH * 0.66);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(s * 0.19, -s * 0.2, s * 0.13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(s * 0.15, -s * 0.24, s * 0.04, 0, Math.PI * 2); ctx.fill();
+      } else if (theme === "chocolate") {
+        const bg = ctx.createLinearGradient(x, y, x + s, y + faceH);
+        bg.addColorStop(0, "#9a582d"); bg.addColorStop(0.4, "#5c2d16"); bg.addColorStop(1, "#2b1006");
+        ctx.fillStyle = bg; roundRect(ctx, x, y, s, faceH, r); ctx.fill();
+
+        const p = s * 0.14;
+        const tg = ctx.createLinearGradient(x + p, y + p, x + s - p, y + faceH - p);
+        tg.addColorStop(0, "#854628"); tg.addColorStop(1, "#3b190b");
+        ctx.fillStyle = tg; roundRect(ctx, x + p, y + p * 0.85, s - p * 2, faceH - p * 1.85, r * 0.6); ctx.fill();
+
+        ctx.save();
+        roundRect(ctx, x + 2, y + 2, s - 4, faceH - 4, r * 0.85);
+        ctx.clip();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = s * 0.12;
+        ctx.beginPath(); ctx.moveTo(x - 2, y + faceH * 0.62); ctx.bezierCurveTo(x + s * 0.3, y + faceH * 0.25, x + s * 0.65, y + faceH * 0.8, x + s + 2, y + faceH * 0.3); ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.save();
+        roundRect(ctx, x, y, s, faceH, r);
+        ctx.clip();
+        const sg = ctx.createLinearGradient(x, y, x, y + faceH);
+        sg.addColorStop(0, "#fef08a"); sg.addColorStop(0.7, "#f59e0b"); sg.addColorStop(1, "#b45309");
+        ctx.fillStyle = sg; ctx.fillRect(x, y, s, faceH);
+        ctx.fillStyle = "#e11d48"; ctx.fillRect(x, y + faceH * 0.58, s, faceH * 0.13);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(x, y); ctx.lineTo(x + s, y); ctx.lineTo(x + s, y + faceH * 0.4);
+        ctx.quadraticCurveTo(x + s * 0.75, y + faceH * 0.54, 0, y + faceH * 0.4);
+        ctx.quadraticCurveTo(x + s * 0.25, y + faceH * 0.54, x, y + faceH * 0.4);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.ellipse(-s * 0.08, -s * 0.3, s * 0.08, s * 0.04, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e11d48"; ctx.beginPath(); ctx.arc(s * 0.02, -s * 0.23, s * 0.13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-s * 0.02, -s * 0.27, s * 0.035, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+      ctx.lineWidth = 1.6;
+      roundRect(ctx, x + 0.5, y + 0.5, s - 1, faceH - 1, r);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4 Dynamic Glossy 3D Dessert Blocks over the 8x8 Grid
+    drawMiniDessert(82, 86, 52, "donut", -0.09);
+    drawMiniDessert(138, 84, 52, "icecream", 0.07);
+    drawMiniDessert(84, 142, 52, "chocolate", 0.05);
+    drawMiniDessert(140, 140, 52, "cake", -0.07);
+
+    // Golden Crown + Sparkles at Top Center
+    ctx.save();
+    ctx.translate(110, 44);
+    ctx.shadowColor = "rgba(251, 191, 36, 0.9)";
+    ctx.shadowBlur = 10;
+    const cg = ctx.createLinearGradient(0, -12, 0, 10);
+    cg.addColorStop(0, "#fef9c3");
+    cg.addColorStop(0.55, "#fbbf24");
+    cg.addColorStop(1, "#d97706");
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = "#fffbeb";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-14, 8);
+    ctx.lineTo(14, 8);
+    ctx.lineTo(12, -5);
+    ctx.lineTo(5, 1);
+    ctx.lineTo(0, -10);
+    ctx.lineTo(-5, 1);
+    ctx.lineTo(-12, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Twinkling golden sparkles
+    [
+      [48, 54, 7, "#fef08a"],
+      [172, 54, 8, "#ffffff"],
+      [46, 168, 6, "#fde047"],
+      [174, 166, 7, "#fda4af"],
+    ].forEach(([sx, sy, sz, col]) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.lineTo(sz * 0.3, -sz * 0.3);
+      ctx.lineTo(sz, 0);
+      ctx.lineTo(sz * 0.3, sz * 0.3);
+      ctx.lineTo(0, sz);
+      ctx.lineTo(-sz * 0.3, sz * 0.3);
+      ctx.lineTo(-sz, 0);
+      ctx.lineTo(-sz * 0.3, -sz * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
   const ICON_RENDERERS = {
     ludo: renderIconLudo,
     snakes: renderIconSnakes,
     screw: renderIconScrew,
     pipe: renderIconPipe,
     carrom: renderIconCarrom,
+    sweet: renderIconSweet,
     chest: renderIconChest,
   };
 

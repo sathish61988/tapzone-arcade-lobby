@@ -320,6 +320,13 @@ body {
 }
 .app-tile[data-theme="walnut"]:active { box-shadow: 0 2px 0 #120602; }
 
+.app-tile[data-theme="royal"] {
+  background: linear-gradient(160deg, #2563eb 0%, #1d4ed8 55%, #1e3a8a 100%);
+  border-color: rgba(253, 224, 71, 0.78);
+  box-shadow: 0 5px 0 #0f1c3f, 0 10px 20px rgba(0, 0, 0, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+}
+.app-tile[data-theme="royal"]:active { box-shadow: 0 2px 0 #0f1c3f; }
+
 .app-tile[data-theme="slate"] {
   background: linear-gradient(160deg, #334155 0%, #1e293b 58%, #0f172a 100%);
   border-color: rgba(251, 191, 36, 0.55);
