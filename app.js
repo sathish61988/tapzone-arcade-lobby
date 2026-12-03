@@ -43,12 +43,12 @@
       comingSoon: false,
     },
     {
-      title: "River Rush",
-      badge: "3D",
-      url: "https://t.me/TapZoneArcadeBot/riverrush",
-      iconType: "river",
-      themeColor: "magenta",
-      comingSoon: false,
+      title: "Coming Soon",
+      badge: "SOON",
+      url: "",
+      iconType: "chest",
+      themeColor: "slate",
+      comingSoon: true,
     },
     {
       title: "Coming Soon",
@@ -695,146 +695,6 @@
     });
   }
 
-  function renderIconRiver(ctx, size) {
-    drawSquircleBase(
-      ctx,
-      size,
-      14,
-      36,
-      (c, x, y, w, h) => {
-        const sky = c.createLinearGradient(0, y, 0, y + h);
-        sky.addColorStop(0, "#fde047");
-        sky.addColorStop(0.32, "#f43f5e");
-        sky.addColorStop(0.55, "#0ea5e9");
-        sky.addColorStop(1, "#0369a1");
-        c.fillStyle = sky;
-        c.fillRect(x, y, w, h);
-
-        // Canyon silhouette cliffs
-        c.fillStyle = "rgba(88, 28, 135, 0.52)";
-        c.beginPath();
-        c.moveTo(x, y + 40);
-        c.lineTo(x + 56, y + 72);
-        c.lineTo(x + 28, y + 105);
-        c.lineTo(x, y + 105);
-        c.closePath();
-        c.fill();
-
-        c.beginPath();
-        c.moveTo(x + w, y + 36);
-        c.lineTo(x + w - 58, y + 76);
-        c.lineTo(x + w - 22, y + 105);
-        c.lineTo(x + w, y + 105);
-        c.closePath();
-        c.fill();
-
-        // Layered 3D turquoise river waves
-        [
-          [y + 116, "#06b6d4"],
-          [y + 138, "#22d3ee"],
-          [y + 160, "#0284c7"],
-        ].forEach(([wy, col], idx) => {
-          c.beginPath();
-          c.moveTo(x, wy);
-          c.bezierCurveTo(x + w * 0.35, wy - 14 + idx * 4, x + w * 0.65, wy + 14, x + w, wy - 4);
-          c.lineTo(x + w, y + h);
-          c.lineTo(x, y + h);
-          c.closePath();
-          c.fillStyle = col;
-          c.fill();
-        });
-      },
-      ["#fbcfe8", "#ec4899", "#701a75"]
-    );
-
-    // Sleek 3D Hydro-Racer Speedboat
-    ctx.save();
-    ctx.translate(110, 120);
-    ctx.rotate(-0.14);
-
-    // Water shadow
-    ctx.beginPath();
-    ctx.ellipse(2, 24, 48, 13, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(8, 47, 73, 0.45)";
-    ctx.fill();
-
-    // Hull shadow side
-    ctx.beginPath();
-    ctx.moveTo(0, -56);
-    ctx.lineTo(36, 26);
-    ctx.quadraticCurveTo(0, 42, -36, 26);
-    ctx.closePath();
-    ctx.fillStyle = "#991b1b";
-    ctx.fill();
-
-    // Main 3D Crimson & Gold Hull
-    const hullG = ctx.createLinearGradient(-34, -50, 34, 34);
-    hullG.addColorStop(0, "#fde047");
-    hullG.addColorStop(0.25, "#ef4444");
-    hullG.addColorStop(1, "#991b1b");
-    ctx.beginPath();
-    ctx.moveTo(0, -56);
-    ctx.lineTo(34, 22);
-    ctx.quadraticCurveTo(0, 36, -34, 22);
-    ctx.closePath();
-    ctx.fillStyle = hullG;
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "#fef9c3";
-    ctx.stroke();
-
-    // Swept Cyan Cockpit Canopy with glass sheen
-    const glassG = ctx.createLinearGradient(-16, -24, 16, 16);
-    glassG.addColorStop(0, "#e0f2fe");
-    glassG.addColorStop(0.45, "#06b6d4");
-    glassG.addColorStop(1, "#1e3a8a");
-    ctx.beginPath();
-    ctx.moveTo(0, -28);
-    ctx.lineTo(17, 10);
-    ctx.quadraticCurveTo(0, 18, -17, 10);
-    ctx.closePath();
-    ctx.fillStyle = glassG;
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#ffffff";
-    ctx.stroke();
-
-    // Twin Outboard Thrusters
-    [-14, 14].forEach((tx) => {
-      roundRect(ctx, tx - 5, 22, 10, 14, 3);
-      ctx.fillStyle = "#1e293b";
-      ctx.fill();
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    });
-    ctx.restore();
-
-    // White water-spray splashes & foam droplets
-    ctx.save();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
-    ctx.lineCap = "round";
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    ctx.moveTo(58, 152);
-    ctx.quadraticCurveTo(42, 138, 36, 126);
-    ctx.moveTo(156, 138);
-    ctx.quadraticCurveTo(170, 124, 174, 112);
-    ctx.stroke();
-
-    [
-      [42, 118, 4], [32, 134, 3], [52, 162, 4.5],
-      [176, 106, 4], [168, 126, 3.5], [150, 154, 4.5],
-      [96, 168, 3.5], [122, 166, 4],
-    ].forEach(([dx, dy, r]) => {
-      ctx.beginPath();
-      ctx.arc(dx, dy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-      ctx.fill();
-    });
-    ctx.restore();
-  }
-
   function renderIconChest(ctx, size) {
     drawSquircleBase(
       ctx,
@@ -985,7 +845,6 @@
     snakes: renderIconSnakes,
     screw: renderIconScrew,
     pipe: renderIconPipe,
-    river: renderIconRiver,
     chest: renderIconChest,
   };
 
