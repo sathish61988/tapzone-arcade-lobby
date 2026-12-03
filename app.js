@@ -60,108 +60,933 @@
     },
   ];
 
-  const ICONS = {
-    ludo: `
-      <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <linearGradient id="ludo-wood" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fef3c7"/>
-            <stop offset="100%" stop-color="#d97706"/>
-          </linearGradient>
-        </defs>
-        <rect x="10" y="14" width="80" height="76" rx="16" fill="#78350f"/>
-        <rect x="10" y="10" width="80" height="76" rx="16" fill="url(#ludo-wood)" stroke="#fffbeb" stroke-width="2.5"/>
-        <rect x="17" y="17" width="30" height="28" rx="6" fill="#ef4444"/>
-        <rect x="53" y="17" width="30" height="28" rx="6" fill="#22c55e"/>
-        <rect x="17" y="51" width="30" height="28" rx="6" fill="#3b82f6"/>
-        <rect x="53" y="51" width="30" height="28" rx="6" fill="#eab308"/>
-        <polygon points="50,36 62,48 50,60 38,48" fill="#fef08a" stroke="#78350f" stroke-width="2"/>
-        <g transform="translate(65, 58)">
-          <rect x="-14" y="-14" width="28" height="28" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
-          <circle cx="-6" cy="-6" r="2.6" fill="#1e293b"/>
-          <circle cx="6" cy="-6" r="2.6" fill="#1e293b"/>
-          <circle cx="0" cy="0" r="3" fill="#dc2626"/>
-          <circle cx="-6" cy="6" r="2.6" fill="#1e293b"/>
-          <circle cx="6" cy="6" r="2.6" fill="#1e293b"/>
-        </g>
-      </svg>`,
-    snakes: `
-      <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <g transform="translate(68,52) rotate(14)">
-          <line x1="-10" y1="-34" x2="-10" y2="34" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
-          <line x1="10" y1="-34" x2="10" y2="34" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
-          <line x1="-10" y1="-18" x2="10" y2="-18" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
-          <line x1="-10" y1="0" x2="10" y2="0" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
-          <line x1="-10" y1="18" x2="10" y2="18" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
-          <line x1="-10" y1="-34" x2="-10" y2="34" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="10" y1="-34" x2="10" y2="34" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="-10" y1="-18" x2="10" y2="-18" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="-10" y1="0" x2="10" y2="0" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="-10" y1="18" x2="10" y2="18" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
-        </g>
-        <path d="M 24 76 C 10 62, 52 54, 34 38 C 22 28, 36 16, 40 20" fill="none" stroke="#064e3b" stroke-width="15" stroke-linecap="round"/>
-        <path d="M 24 76 C 10 62, 52 54, 34 38 C 22 28, 36 16, 40 20" fill="none" stroke="#4ade80" stroke-width="10" stroke-linecap="round"/>
-        <ellipse cx="40" cy="22" rx="12" ry="10" fill="#22c55e" stroke="#fde047" stroke-width="2"/>
-        <circle cx="36" cy="20" r="2.6" fill="#fef08a"/>
-        <circle cx="44" cy="20" r="2.6" fill="#fef08a"/>
-        <circle cx="36" cy="20" r="1.2" fill="#111827"/>
-        <circle cx="44" cy="20" r="1.2" fill="#111827"/>
-        <path d="M 48 25 L 58 29" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>`,
-    screw: `
-      <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <rect x="14" y="20" width="72" height="58" rx="14" fill="#7c2d12"/>
-        <rect x="14" y="16" width="72" height="58" rx="14" fill="#fed7aa" stroke="#fff7ed" stroke-width="2.5"/>
-        <rect x="22" y="24" width="56" height="42" rx="10" fill="#f97316"/>
-        <g fill="#fde047" stroke="#78350f" stroke-width="2">
-          <circle cx="32" cy="34" r="9"/>
-          <circle cx="68" cy="34" r="9"/>
-          <circle cx="50" cy="56" r="10"/>
-        </g>
-        <g stroke="#78350f" stroke-width="2.4" stroke-linecap="round">
-          <line x1="28" y1="34" x2="36" y2="34"/>
-          <line x1="32" y1="30" x2="32" y2="38"/>
-          <line x1="64" y1="34" x2="72" y2="34"/>
-          <line x1="45" y1="56" x2="55" y2="56"/>
-          <line x1="50" y1="51" x2="50" y2="61"/>
-        </g>
-      </svg>`,
-    pipe: `
-      <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <path d="M 16 30 L 42 30 Q 56 30 56 44 L 56 58 Q 56 72 70 72 L 84 72" fill="none" stroke="#083344" stroke-width="20" stroke-linecap="round"/>
-        <path d="M 16 30 L 42 30 Q 56 30 56 44 L 56 58 Q 56 72 70 72 L 84 72" fill="none" stroke="#00f0ff" stroke-width="11" stroke-linecap="round"/>
-        <path d="M 16 30 L 42 30 Q 56 30 56 44 L 56 58 Q 56 72 70 72 L 84 72" fill="none" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="24" cy="70" r="12" fill="#ec4899" stroke="#fbcfe8" stroke-width="2.5"/>
-        <circle cx="76" cy="28" r="12" fill="#22c55e" stroke="#bbf7d0" stroke-width="2.5"/>
-        <circle cx="56" cy="50" r="9" fill="#fde047" stroke="#fffbeb" stroke-width="2"/>
-      </svg>`,
-    river: `
-      <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <path d="M 14 74 Q 34 62 50 74 T 86 74" fill="none" stroke="#a5f3fc" stroke-width="6" stroke-linecap="round"/>
-        <path d="M 20 84 Q 38 74 54 84 T 82 84" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
-        <g transform="translate(50, 48) rotate(-8)">
-          <path d="M 0 -30 L 20 18 Q 0 26 -20 18 Z" fill="#fef08a" stroke="#fffbeb" stroke-width="2.5"/>
-          <path d="M 0 -22 L 11 12 L -11 12 Z" fill="#38bdf8"/>
-          <rect x="-6" y="14" width="12" height="10" rx="3" fill="#dc2626"/>
-        </g>
-      </svg>`,
-    chest: `
-      <svg class="tile-icon-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <linearGradient id="chest-gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fef08a"/>
-            <stop offset="100%" stop-color="#d97706"/>
-          </linearGradient>
-        </defs>
-        <rect x="16" y="34" width="68" height="44" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
-        <path d="M 16 42 Q 16 20 50 20 Q 84 20 84 42 Z" fill="#92400e" stroke="#fde047" stroke-width="3"/>
-        <rect x="16" y="40" width="68" height="7" fill="url(#chest-gold)"/>
-        <circle cx="50" cy="48" r="9" fill="url(#chest-gold)" stroke="#451a03" stroke-width="2"/>
-        <circle cx="50" cy="46" r="2.5" fill="#451a03"/>
-        <rect x="48.5" y="47" width="3" height="5" fill="#451a03"/>
-        <path d="M 78 16 L 80 21 L 85 23 L 80 25 L 78 30 L 76 25 L 71 23 L 76 21 Z" fill="#fef08a"/>
-        <path d="M 24 14 L 25.5 18 L 29.5 19.5 L 25.5 21 L 24 25 L 22.5 21 L 18.5 19.5 L 22.5 18 Z" fill="#fef08a"/>
-      </svg>`,
+  function getBadgeClass(badge) {
+    const key = String(badge || "").toUpperCase();
+    if (key === "NEW") return "badge-new";
+    if (key === "3D") return "badge-3d";
+    if (key === "SOON") return "badge-soon";
+    return "badge-live";
+  }
+
+  /* ---------------- High-Craft Procedural 3D Icon Renderer ---------------- */
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawSquircleBase(ctx, size, pad, radius, bgGradFn, borderColors) {
+    const x = pad;
+    const y = pad;
+    const w = size - pad * 2;
+    const h = size - pad * 2;
+
+    // Deep ambient drop shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 8;
+    roundRect(ctx, x, y, w, h, radius);
+    ctx.fillStyle = "#090d1a";
+    ctx.fill();
+    ctx.restore();
+
+    // Inner clip
+    ctx.save();
+    roundRect(ctx, x, y, w, h, radius);
+    ctx.clip();
+    bgGradFn(ctx, x, y, w, h);
+    ctx.restore();
+
+    // Metallic bevel border
+    const bGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+    bGrad.addColorStop(0, borderColors[0]);
+    bGrad.addColorStop(0.5, borderColors[1]);
+    bGrad.addColorStop(1, borderColors[2]);
+    roundRect(ctx, x, y, w, h, radius);
+    ctx.lineWidth = 5.5;
+    ctx.strokeStyle = bGrad;
+    ctx.stroke();
+
+    // Specular glass reflection sweep across top
+    ctx.save();
+    roundRect(ctx, x + 3, y + 3, w - 6, h - 6, radius - 2);
+    ctx.clip();
+    const gloss = ctx.createLinearGradient(0, y, 0, y + h * 0.45);
+    gloss.addColorStop(0, "rgba(255, 255, 255, 0.34)");
+    gloss.addColorStop(0.65, "rgba(255, 255, 255, 0.06)");
+    gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = gloss;
+    ctx.beginPath();
+    ctx.ellipse(size / 2, y + h * 0.1, w * 0.65, h * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGlossyPawn3D(ctx, x, y, cLight, cMid, cDark, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Contact shadow
+    ctx.beginPath();
+    ctx.ellipse(0, 15, 13, 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+    ctx.fill();
+
+    // Broad beveled base
+    const baseG = ctx.createLinearGradient(-11, 8, 11, 16);
+    baseG.addColorStop(0, cLight);
+    baseG.addColorStop(0.5, cMid);
+    baseG.addColorStop(1, cDark);
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 11, 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = baseG;
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "rgba(255,255,255,0.8)";
+    ctx.stroke();
+
+    // Tapered body
+    const bodyG = ctx.createLinearGradient(-10, -10, 10, 13);
+    bodyG.addColorStop(0, cLight);
+    bodyG.addColorStop(0.55, cMid);
+    bodyG.addColorStop(1, cDark);
+    ctx.beginPath();
+    ctx.moveTo(-9.5, 11);
+    ctx.quadraticCurveTo(-7.5, -5, 0, -7);
+    ctx.quadraticCurveTo(7.5, -5, 9.5, 11);
+    ctx.closePath();
+    ctx.fillStyle = bodyG;
+    ctx.fill();
+    ctx.stroke();
+
+    // Spherical head
+    const headG = ctx.createRadialGradient(-3, -14, 1.2, 0, -11, 10);
+    headG.addColorStop(0, "#ffffff");
+    headG.addColorStop(0.32, cLight);
+    headG.addColorStop(0.75, cMid);
+    headG.addColorStop(1, cDark);
+    ctx.beginPath();
+    ctx.arc(0, -11, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = headG;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawIsometricDice(ctx, cx, cy, s) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.12);
+
+    ctx.beginPath();
+    ctx.ellipse(0, s * 0.95, s * 1.05, s * 0.36, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.fill();
+
+    const topV = [[0, -s * 1.12], [s, -s * 0.56], [0, 0], [-s, -s * 0.56]];
+    const leftV = [[-s, -s * 0.56], [0, 0], [0, s * 0.98], [-s, s * 0.42]];
+    const rightV = [[0, 0], [s, -s * 0.56], [s, s * 0.42], [0, s * 0.98]];
+
+    function poly(pts, c1, c2) {
+      const g = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[2][0], pts[2][1]);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#d97706";
+      ctx.stroke();
+    }
+
+    poly(topV, "#ffffff", "#fef3c7");
+    poly(leftV, "#fef3c7", "#fde68a");
+    poly(rightV, "#fde68a", "#f59e0b");
+
+    // Top 5 pips
+    function pip(px, py, r, col) {
+      ctx.beginPath();
+      ctx.ellipse(px, py, r, r * 0.72, 0, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    }
+    pip(0, -s * 0.56, 3.4, "#dc2626");
+    pip(-s * 0.42, -s * 0.56, 2.5, "#0f172a");
+    pip(s * 0.42, -s * 0.56, 2.5, "#0f172a");
+    pip(0, -s * 0.82, 2.5, "#0f172a");
+    pip(0, -s * 0.3, 2.5, "#0f172a");
+
+    // Left 1 red pip
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.5, s * 0.21, 4.2, 4.8, -0.3, 0, Math.PI * 2);
+    ctx.fillStyle = "#dc2626";
+    ctx.fill();
+
+    // Right 3 pips
+    [[s * 0.28, s * 0.14], [s * 0.5, s * 0.22], [s * 0.72, s * 0.3]].forEach(([px, py]) => {
+      ctx.beginPath();
+      ctx.ellipse(px, py, 2.5, 3.1, 0.3, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function renderIconLudo(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        const bg = c.createLinearGradient(x, y, x + w, y + h);
+        bg.addColorStop(0, "#fffbeb");
+        bg.addColorStop(1, "#f59e0b");
+        c.fillStyle = bg;
+        c.fillRect(x, y, w, h);
+
+        // 4 quadrant yards
+        const q = w * 0.39;
+        const m = 12;
+        roundRect(c, x + m, y + m, q, q, 14); c.fillStyle = "#dc2626"; c.fill();
+        roundRect(c, x + w - m - q, y + m, q, q, 14); c.fillStyle = "#16a34a"; c.fill();
+        roundRect(c, x + m, y + h - m - q, q, q, 14); c.fillStyle = "#2563eb"; c.fill();
+        roundRect(c, x + w - m - q, y + h - m - q, q, q, 14); c.fillStyle = "#eab308"; c.fill();
+
+        // Center star diamond
+        c.beginPath();
+        c.moveTo(size / 2, size / 2 - 26);
+        c.lineTo(size / 2 + 26, size / 2);
+        c.lineTo(size / 2, size / 2 + 26);
+        c.lineTo(size / 2 - 26, size / 2);
+        c.closePath();
+        c.fillStyle = "#fef08a";
+        c.fill();
+        c.lineWidth = 3;
+        c.strokeStyle = "#78350f";
+        c.stroke();
+      },
+      ["#fef9c3", "#f59e0b", "#78350f"]
+    );
+
+    drawGlossyPawn3D(ctx, 64, 70, "#fca5a5", "#dc2626", "#7f1d1d", 1.12);
+    drawGlossyPawn3D(ctx, 156, 70, "#86efac", "#16a34a", "#14532d", 1.12);
+    drawGlossyPawn3D(ctx, 64, 152, "#93c5fd", "#2563eb", "#1e3a8a", 1.12);
+    drawGlossyPawn3D(ctx, 156, 152, "#fef08a", "#eab308", "#78350f", 1.12);
+    drawIsometricDice(ctx, 110, 114, 24);
+  }
+
+  function renderIconSnakes(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        const bg = c.createRadialGradient(size * 0.5, size * 0.3, 12, size * 0.5, size * 0.5, 130);
+        bg.addColorStop(0, "#86efac");
+        bg.addColorStop(0.55, "#15803d");
+        bg.addColorStop(1, "#052e16");
+        c.fillStyle = bg;
+        c.fillRect(x, y, w, h);
+
+        // Sunlit wooden tiles at bottom
+        const pal = ["#fef3c7", "#6ee7b7", "#fcd34d", "#a3e635"];
+        const cols = 4;
+        const cw = w / cols;
+        for (let r = 0; r < 2; r++) {
+          for (let col = 0; col < cols; col++) {
+            c.fillStyle = pal[(r + col) % 4];
+            c.globalAlpha = r === 0 ? 0.25 : 0.72;
+            c.fillRect(x + col * cw, y + h - (2 - r) * 30, cw, 30);
+          }
+        }
+        c.globalAlpha = 1;
+      },
+      ["#fef08a", "#d97706", "#78350f"]
+    );
+
+    // 3D Bamboo & Gold Ladder
+    ctx.save();
+    ctx.translate(148, 116);
+    ctx.rotate(0.24);
+    ctx.lineCap = "round";
+
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.lineWidth = 42;
+    ctx.beginPath();
+    ctx.moveTo(4, -56);
+    ctx.lineTo(4, 56);
+    ctx.stroke();
+
+    for (let ry = -40; ry <= 40; ry += 26) {
+      ctx.beginPath();
+      ctx.moveTo(-16, ry);
+      ctx.lineTo(16, ry);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#78350f";
+      ctx.stroke();
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = "#fde047";
+      ctx.stroke();
+    }
+
+    const rGrad = ctx.createLinearGradient(-20, -60, 20, 60);
+    rGrad.addColorStop(0, "#fef9c3");
+    rGrad.addColorStop(0.5, "#f59e0b");
+    rGrad.addColorStop(1, "#78350f");
+    [-16, 16].forEach((rx) => {
+      ctx.beginPath();
+      ctx.moveTo(rx, -60);
+      ctx.lineTo(rx, 60);
+      ctx.lineWidth = 10.5;
+      ctx.strokeStyle = "#451a03";
+      ctx.stroke();
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = rGrad;
+      ctx.stroke();
+
+      for (let ry = -40; ry <= 40; ry += 26) {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#fde047";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#78350f";
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    // Sculpted 3D Emerald & Gold Coiled Cobra
+    ctx.save();
+    ctx.translate(78, 146);
+    ctx.beginPath();
+    ctx.ellipse(0, 34, 42, 11, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fill();
+
+    [[22, 34, 10, 14], [9, 27, 8.5, 13]].forEach(([cy, rx, ry, w]) => {
+      ctx.beginPath();
+      ctx.ellipse(0, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.lineWidth = w + 5;
+      ctx.strokeStyle = "#064e3b";
+      ctx.stroke();
+      const cg = ctx.createLinearGradient(-rx, cy - ry, rx, cy + ry);
+      cg.addColorStop(0, "#86efac");
+      cg.addColorStop(0.5, "#16a34a");
+      cg.addColorStop(1, "#065f46");
+      ctx.lineWidth = w;
+      ctx.strokeStyle = cg;
+      ctx.stroke();
+    });
+
+    // Hood
+    const hoodG = ctx.createRadialGradient(-6, -34, 3, 0, -28, 34);
+    hoodG.addColorStop(0, "#bbf7d0");
+    hoodG.addColorStop(0.45, "#16a34a");
+    hoodG.addColorStop(1, "#064e3b");
+    ctx.beginPath();
+    ctx.moveTo(-10, 6);
+    ctx.bezierCurveTo(-34, -18, -32, -56, 0, -64);
+    ctx.bezierCurveTo(32, -56, 34, -18, 10, 6);
+    ctx.closePath();
+    ctx.fillStyle = hoodG;
+    ctx.fill();
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = "#fde047";
+    ctx.stroke();
+
+    for (let sy = -38; sy <= -8; sy += 10) {
+      ctx.beginPath();
+      ctx.moveTo(-9, sy);
+      ctx.quadraticCurveTo(0, sy + 4, 9, sy);
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(254, 240, 138, 0.85)";
+      ctx.stroke();
+    }
+
+    // 3D Head
+    const hGrad = ctx.createRadialGradient(-4, -66, 2, 2, -60, 18);
+    hGrad.addColorStop(0, "#dcfce7");
+    hGrad.addColorStop(0.4, "#22c55e");
+    hGrad.addColorStop(1, "#064e3b");
+    ctx.beginPath();
+    ctx.ellipse(2, -60, 16, 13, 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = hGrad;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#fde047";
+    ctx.stroke();
+
+    // Glowing amber eyes
+    [-6, 10].forEach((ex) => {
+      ctx.beginPath();
+      ctx.arc(ex, -61, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = "#fef08a";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(ex, -61, 1.3, 2.8, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#111827";
+      ctx.fill();
+    });
+
+    // Forked crimson tongue
+    ctx.beginPath();
+    ctx.moveTo(10, -52);
+    ctx.lineTo(25, -45);
+    ctx.lineTo(31, -50);
+    ctx.moveTo(25, -45);
+    ctx.lineTo(30, -40);
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#ef4444";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderIconScrew(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        // Warm carved oak-wood plank background
+        const oak = c.createLinearGradient(x, y, x + w, y + h);
+        oak.addColorStop(0, "#d97706");
+        oak.addColorStop(0.5, "#92400e");
+        oak.addColorStop(1, "#5c280a");
+        c.fillStyle = oak;
+        c.fillRect(x, y, w, h);
+
+        // Plank seams & wood grain
+        c.strokeStyle = "rgba(45, 16, 4, 0.45)";
+        c.lineWidth = 2.5;
+        [y + h * 0.33, y + h * 0.67].forEach((py) => {
+          c.beginPath();
+          c.moveTo(x, py);
+          c.lineTo(x + w, py);
+          c.stroke();
+        });
+        c.strokeStyle = "rgba(254, 240, 138, 0.12)";
+        c.lineWidth = 1.8;
+        for (let gy = y + 10; gy < y + h; gy += 12) {
+          c.beginPath();
+          c.moveTo(x, gy);
+          c.bezierCurveTo(x + w * 0.33, gy + 3, x + w * 0.66, gy - 3, x + w, gy + 1);
+          c.stroke();
+        }
+      },
+      ["#fed7aa", "#ea580c", "#7c2d12"]
+    );
+
+    // Translucent frosted glass plate casting shadow onto oak
+    ctx.save();
+    ctx.translate(size / 2, size / 2 + 2);
+    ctx.rotate(-0.08);
+
+    ctx.shadowColor = "rgba(0, 0, 0, 0.52)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 8;
+    roundRect(ctx, -64, -52, 128, 104, 18);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(size / 2, size / 2 + 2);
+    ctx.rotate(-0.08);
+    const glassG = ctx.createLinearGradient(-64, -52, 64, 52);
+    glassG.addColorStop(0, "rgba(255, 255, 255, 0.48)");
+    glassG.addColorStop(0.5, "rgba(224, 242, 254, 0.22)");
+    glassG.addColorStop(1, "rgba(255, 255, 255, 0.32)");
+    roundRect(ctx, -64, -52, 128, 104, 18);
+    ctx.fillStyle = glassG;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.stroke();
+
+    // 3 Shiny 3D Brushed-Steel & Gold Phillips/Slotted Bolts
+    function drawBolt(bx, by, r, isGold, isPhillips) {
+      ctx.save();
+      ctx.translate(bx, by);
+      // Drop shadow onto glass
+      ctx.beginPath();
+      ctx.arc(3, 5, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+      ctx.fill();
+
+      // Bolt head radial metallic bevel
+      const bg = ctx.createRadialGradient(-r * 0.32, -r * 0.35, 2, 0, 0, r);
+      if (isGold) {
+        bg.addColorStop(0, "#ffffff");
+        bg.addColorStop(0.28, "#fef08a");
+        bg.addColorStop(0.75, "#f59e0b");
+        bg.addColorStop(1, "#78350f");
+      } else {
+        bg.addColorStop(0, "#ffffff");
+        bg.addColorStop(0.32, "#e2e8f0");
+        bg.addColorStop(0.78, "#94a3b8");
+        bg.addColorStop(1, "#334155");
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = isGold ? "#fef9c3" : "#f8fafc";
+      ctx.stroke();
+
+      // Recessed groove
+      ctx.strokeStyle = isGold ? "#451a03" : "#1e293b";
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.48, 0);
+      ctx.lineTo(r * 0.48, 0);
+      if (isPhillips) {
+        ctx.moveTo(0, -r * 0.48);
+        ctx.lineTo(0, r * 0.48);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawBolt(-38, -24, 18, true, true);
+    drawBolt(38, -24, 18, false, false);
+    drawBolt(0, 26, 20, true, true);
+    ctx.restore();
+  }
+
+  function renderIconPipe(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        const obs = c.createRadialGradient(size * 0.5, size * 0.45, 10, size * 0.5, size * 0.5, 130);
+        obs.addColorStop(0, "#0f172a");
+        obs.addColorStop(1, "#020617");
+        c.fillStyle = obs;
+        c.fillRect(x, y, w, h);
+
+        // Circuit micro-grid
+        c.strokeStyle = "rgba(0, 240, 255, 0.12)";
+        c.lineWidth = 1.5;
+        for (let g = 24; g < w; g += 24) {
+          c.beginPath(); c.moveTo(x + g, y); c.lineTo(x + g, y + h); c.stroke();
+          c.beginPath(); c.moveTo(x, y + g); c.lineTo(x + w, y + g); c.stroke();
+        }
+      },
+      ["#a5f3fc", "#0284c7", "#1e3a8a"]
+    );
+
+    function drawPlasmaTube(drawPathFn, glowColor, tubeColor) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Dark outer casing
+      drawPathFn(ctx);
+      ctx.strokeStyle = "#082f49";
+      ctx.lineWidth = 24;
+      ctx.stroke();
+
+      // Volumetric outer glow
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 18;
+      drawPathFn(ctx);
+      ctx.strokeStyle = tubeColor;
+      ctx.lineWidth = 15;
+      ctx.stroke();
+
+      // White-hot inner core
+      ctx.shadowBlur = 8;
+      drawPathFn(ctx);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.94)";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Cyan S-bend plasma conduit
+    drawPlasmaTube((c) => {
+      c.beginPath();
+      c.moveTo(44, 72);
+      c.lineTo(88, 72);
+      c.quadraticCurveTo(110, 72, 110, 94);
+      c.lineTo(110, 126);
+      c.quadraticCurveTo(110, 148, 132, 148);
+      c.lineTo(176, 148);
+    }, "#00f0ff", "#06b6d4");
+
+    // Magenta corner conduit
+    drawPlasmaTube((c) => {
+      c.beginPath();
+      c.moveTo(44, 152);
+      c.lineTo(72, 152);
+    }, "#ff2e97", "#ec4899");
+
+    // Lime conduit
+    drawPlasmaTube((c) => {
+      c.beginPath();
+      c.moveTo(148, 68);
+      c.lineTo(176, 68);
+    }, "#4ade80", "#22c55e");
+
+    // Brushed brass connector collars & energy nodes
+    function drawBrassCollar(cx, cy, vertical) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (vertical) ctx.rotate(Math.PI / 2);
+      const bg = ctx.createLinearGradient(0, -14, 0, 14);
+      bg.addColorStop(0, "#fef08a");
+      bg.addColorStop(0.5, "#d97706");
+      bg.addColorStop(1, "#78350f");
+      roundRect(ctx, -7, -14, 14, 28, 4);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#451a03";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawBrassCollar(56, 72, false);
+    drawBrassCollar(164, 148, false);
+    drawBrassCollar(110, 110, true);
+
+    // Glowing node orbs
+    [
+      [72, 152, "#ff7cc2", "#ec4899"],
+      [148, 68, "#86efac", "#22c55e"],
+      [110, 110, "#fef9c3", "#f59e0b"],
+    ].forEach(([nx, ny, c1, c2]) => {
+      ctx.save();
+      ctx.shadowColor = c2;
+      ctx.shadowBlur = 14;
+      const ng = ctx.createRadialGradient(nx - 4, ny - 4, 2, nx, ny, 16);
+      ng.addColorStop(0, "#ffffff");
+      ng.addColorStop(0.4, c1);
+      ng.addColorStop(1, c2);
+      ctx.beginPath();
+      ctx.arc(nx, ny, 15, 0, Math.PI * 2);
+      ctx.fillStyle = ng;
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function renderIconRiver(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        const sky = c.createLinearGradient(0, y, 0, y + h);
+        sky.addColorStop(0, "#fde047");
+        sky.addColorStop(0.32, "#f43f5e");
+        sky.addColorStop(0.55, "#0ea5e9");
+        sky.addColorStop(1, "#0369a1");
+        c.fillStyle = sky;
+        c.fillRect(x, y, w, h);
+
+        // Canyon silhouette cliffs
+        c.fillStyle = "rgba(88, 28, 135, 0.52)";
+        c.beginPath();
+        c.moveTo(x, y + 40);
+        c.lineTo(x + 56, y + 72);
+        c.lineTo(x + 28, y + 105);
+        c.lineTo(x, y + 105);
+        c.closePath();
+        c.fill();
+
+        c.beginPath();
+        c.moveTo(x + w, y + 36);
+        c.lineTo(x + w - 58, y + 76);
+        c.lineTo(x + w - 22, y + 105);
+        c.lineTo(x + w, y + 105);
+        c.closePath();
+        c.fill();
+
+        // Layered 3D turquoise river waves
+        [
+          [y + 116, "#06b6d4"],
+          [y + 138, "#22d3ee"],
+          [y + 160, "#0284c7"],
+        ].forEach(([wy, col], idx) => {
+          c.beginPath();
+          c.moveTo(x, wy);
+          c.bezierCurveTo(x + w * 0.35, wy - 14 + idx * 4, x + w * 0.65, wy + 14, x + w, wy - 4);
+          c.lineTo(x + w, y + h);
+          c.lineTo(x, y + h);
+          c.closePath();
+          c.fillStyle = col;
+          c.fill();
+        });
+      },
+      ["#fbcfe8", "#ec4899", "#701a75"]
+    );
+
+    // Sleek 3D Hydro-Racer Speedboat
+    ctx.save();
+    ctx.translate(110, 120);
+    ctx.rotate(-0.14);
+
+    // Water shadow
+    ctx.beginPath();
+    ctx.ellipse(2, 24, 48, 13, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(8, 47, 73, 0.45)";
+    ctx.fill();
+
+    // Hull shadow side
+    ctx.beginPath();
+    ctx.moveTo(0, -56);
+    ctx.lineTo(36, 26);
+    ctx.quadraticCurveTo(0, 42, -36, 26);
+    ctx.closePath();
+    ctx.fillStyle = "#991b1b";
+    ctx.fill();
+
+    // Main 3D Crimson & Gold Hull
+    const hullG = ctx.createLinearGradient(-34, -50, 34, 34);
+    hullG.addColorStop(0, "#fde047");
+    hullG.addColorStop(0.25, "#ef4444");
+    hullG.addColorStop(1, "#991b1b");
+    ctx.beginPath();
+    ctx.moveTo(0, -56);
+    ctx.lineTo(34, 22);
+    ctx.quadraticCurveTo(0, 36, -34, 22);
+    ctx.closePath();
+    ctx.fillStyle = hullG;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#fef9c3";
+    ctx.stroke();
+
+    // Swept Cyan Cockpit Canopy with glass sheen
+    const glassG = ctx.createLinearGradient(-16, -24, 16, 16);
+    glassG.addColorStop(0, "#e0f2fe");
+    glassG.addColorStop(0.45, "#06b6d4");
+    glassG.addColorStop(1, "#1e3a8a");
+    ctx.beginPath();
+    ctx.moveTo(0, -28);
+    ctx.lineTo(17, 10);
+    ctx.quadraticCurveTo(0, 18, -17, 10);
+    ctx.closePath();
+    ctx.fillStyle = glassG;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    // Twin Outboard Thrusters
+    [-14, 14].forEach((tx) => {
+      roundRect(ctx, tx - 5, 22, 10, 14, 3);
+      ctx.fillStyle = "#1e293b";
+      ctx.fill();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // White water-spray splashes & foam droplets
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(58, 152);
+    ctx.quadraticCurveTo(42, 138, 36, 126);
+    ctx.moveTo(156, 138);
+    ctx.quadraticCurveTo(170, 124, 174, 112);
+    ctx.stroke();
+
+    [
+      [42, 118, 4], [32, 134, 3], [52, 162, 4.5],
+      [176, 106, 4], [168, 126, 3.5], [150, 154, 4.5],
+      [96, 168, 3.5], [122, 166, 4],
+    ].forEach(([dx, dy, r]) => {
+      ctx.beginPath();
+      ctx.arc(dx, dy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function renderIconChest(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        const bg = c.createRadialGradient(size * 0.5, size * 0.48, 8, size * 0.5, size * 0.5, 130);
+        bg.addColorStop(0, "#4c1d95");
+        bg.addColorStop(0.55, "#1e1b4b");
+        bg.addColorStop(1, "#090d1a");
+        c.fillStyle = bg;
+        c.fillRect(x, y, w, h);
+
+        // Soft golden rays behind chest
+        c.save();
+        c.translate(size / 2, size / 2 + 6);
+        for (let i = 0; i < 10; i++) {
+          c.rotate((Math.PI * 2) / 10);
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.lineTo(-14, -120);
+          c.lineTo(14, -120);
+          c.closePath();
+          c.fillStyle = "rgba(253, 224, 71, 0.1)";
+          c.fill();
+        }
+        c.restore();
+      },
+      ["#fef08a", "#d97706", "#78350f"]
+    );
+
+    ctx.save();
+    ctx.translate(110, 120);
+
+    // Shadow
+    ctx.beginPath();
+    ctx.ellipse(0, 46, 56, 13, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.fill();
+
+    // Glowing keyhole light beam upward
+    const beamG = ctx.createLinearGradient(0, 12, 0, -76);
+    beamG.addColorStop(0, "rgba(254, 240, 138, 0.85)");
+    beamG.addColorStop(1, "rgba(254, 240, 138, 0)");
+    ctx.fillStyle = beamG;
+    ctx.beginPath();
+    ctx.moveTo(-10, 10);
+    ctx.lineTo(-42, -74);
+    ctx.lineTo(42, -74);
+    ctx.lineTo(10, 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Chest Lower Mahogany Body
+    const mahog = ctx.createLinearGradient(-52, -4, 52, 42);
+    mahog.addColorStop(0, "#b45309");
+    mahog.addColorStop(0.5, "#78350f");
+    mahog.addColorStop(1, "#451a03");
+    roundRect(ctx, -52, -4, 104, 46, 12);
+    ctx.fillStyle = mahog;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#fbbf24";
+    ctx.stroke();
+
+    // Curved Lid
+    const lidG = ctx.createLinearGradient(0, -48, 0, -2);
+    lidG.addColorStop(0, "#d97706");
+    lidG.addColorStop(0.55, "#92400e");
+    lidG.addColorStop(1, "#451a03");
+    ctx.beginPath();
+    ctx.moveTo(-54, -2);
+    ctx.quadraticCurveTo(-54, -46, 0, -46);
+    ctx.quadraticCurveTo(54, -46, 54, -2);
+    ctx.closePath();
+    ctx.fillStyle = lidG;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#fde047";
+    ctx.stroke();
+
+    // Brushed Gold Straps & Trim Band
+    const goldB = ctx.createLinearGradient(-54, -10, 54, 4);
+    goldB.addColorStop(0, "#fef9c3");
+    goldB.addColorStop(0.5, "#fbbf24");
+    goldB.addColorStop(1, "#b45309");
+    roundRect(ctx, -54, -9, 108, 12, 4);
+    ctx.fillStyle = goldB;
+    ctx.fill();
+
+    [-32, 32].forEach((sx) => {
+      roundRect(ctx, sx - 5, -43, 10, 84, 3);
+      ctx.fillStyle = goldB;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#78350f";
+      ctx.stroke();
+    });
+
+    // Glowing Gold Front Lockplate
+    ctx.save();
+    ctx.shadowColor = "#fde047";
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(0, 4, 14, 0, Math.PI * 2);
+    ctx.fillStyle = goldB;
+    ctx.fill();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "#451a03";
+    ctx.stroke();
+    ctx.restore();
+
+    // Keyhole
+    ctx.beginPath();
+    ctx.arc(0, 2, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = "#fef9c3";
+    ctx.fill();
+    ctx.fillRect(-2.2, 3, 4.4, 7);
+
+    // Floating Golden Sparkles
+    function star(sx, sy, sz) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.lineTo(sz * 0.3, -sz * 0.3);
+      ctx.lineTo(sz, 0);
+      ctx.lineTo(sz * 0.3, sz * 0.3);
+      ctx.lineTo(0, sz);
+      ctx.lineTo(-sz * 0.3, sz * 0.3);
+      ctx.lineTo(-sz, 0);
+      ctx.lineTo(-sz * 0.3, -sz * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    star(-44, -56, 8);
+    star(46, -54, 9);
+    star(0, -68, 7);
+    star(56, 12, 6);
+    ctx.restore();
+  }
+
+  const ICON_RENDERERS = {
+    ludo: renderIconLudo,
+    snakes: renderIconSnakes,
+    screw: renderIconScrew,
+    pipe: renderIconPipe,
+    river: renderIconRiver,
+    chest: renderIconChest,
   };
 
   function getBadgeClass(badge) {
@@ -194,17 +1019,31 @@
     const fallbackEl = document.getElementById("tg-avatar-fallback");
     if (!nameEl) return;
 
-    if (user) {
-      const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ").trim();
-      const displayName = fullName || user.username || "Explorer";
-      nameEl.textContent = displayName;
-      if (user.photo_url && avatarEl && fallbackEl) {
-        avatarEl.src = user.photo_url;
+    const fullName = user
+      ? [user.first_name, user.last_name].filter(Boolean).join(" ").trim()
+      : "";
+    const displayName = fullName || user?.username || "Explorer";
+    nameEl.textContent = displayName;
+
+    const initials =
+      displayName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p) => p.charAt(0).toUpperCase())
+        .join("") || "EX";
+
+    if (fallbackEl) fallbackEl.textContent = initials;
+
+    if (user?.photo_url && avatarEl && fallbackEl) {
+      avatarEl.onload = () => {
         avatarEl.classList.remove("hidden");
         fallbackEl.classList.add("hidden");
-      } else if (fallbackEl) {
-        fallbackEl.textContent = displayName.charAt(0).toUpperCase() || "⚡";
-      }
+      };
+      avatarEl.onerror = () => {
+        avatarEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+      };
+      avatarEl.src = user.photo_url;
     }
   }
 
@@ -238,13 +1077,29 @@
       const badgeHtml = game.badge
         ? `<span class="tile-badge ${getBadgeClass(game.badge)}">${game.badge}</span>`
         : "";
-      const iconHtml = ICONS[game.iconType] || ICONS.chest;
 
-      tile.innerHTML = `
-        ${badgeHtml}
-        <div class="tile-icon-wrap">${iconHtml}</div>
-        <span class="tile-title">${game.title}</span>
-      `;
+      const iconWrap = document.createElement("div");
+      iconWrap.className = "tile-icon-wrap";
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "tile-icon-canvas";
+      canvas.width = 220;
+      canvas.height = 220;
+      canvas.setAttribute("aria-hidden", "true");
+
+      const ctx = canvas.getContext("2d");
+      const renderer = ICON_RENDERERS[game.iconType] || renderIconChest;
+      if (ctx) renderer(ctx, 220);
+
+      iconWrap.appendChild(canvas);
+
+      tile.innerHTML = badgeHtml;
+      tile.appendChild(iconWrap);
+
+      const titleEl = document.createElement("span");
+      titleEl.className = "tile-title";
+      titleEl.textContent = game.title;
+      tile.appendChild(titleEl);
 
       tile.addEventListener("click", () => {
         if (game.comingSoon || !game.url) {
