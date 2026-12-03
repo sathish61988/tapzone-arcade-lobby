@@ -281,6 +281,11 @@ body {
   border-color: rgba(255, 46, 151, 0.4);
 }
 
+.genre-badge[data-accent="emerald"] {
+  color: var(--emerald);
+  border-color: rgba(46, 229, 157, 0.42);
+}
+
 .game-body {
   padding: 12px 14px 14px;
   display: flex;

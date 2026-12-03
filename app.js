@@ -45,10 +45,19 @@
       cover: "ludo-express.png",
       url: "https://t.me/TapZoneArcadeBot/ludoexpress",
     },
+    {
+      id: "snakes-ladders",
+      title: "Snakes & Ladders: Jungle Quest",
+      genre: "3D LIVE MULTIPLAYER",
+      accent: "emerald",
+      description: "3D Royal Jungle board with Live P2P Friends, Smart Bots & Pass & Play.",
+      cover: "assets/snakes-ladders.png",
+      url: "https://snakes-and-ladders-two-swart.vercel.app",
+    },
   ];
 
   const BOT_URL = "https://t.me/TapZoneArcadeBot";
-  const SHARE_TEXT = "Play 4 instant neon arcade games on TapZone Arcade!";
+  const SHARE_TEXT = "Play 5 instant neon arcade games on TapZone Arcade!";
 
   function openTelegramUrl(url) {
     try {
