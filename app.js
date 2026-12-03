@@ -1864,27 +1864,37 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Sending...";
 
-      let delivered = false;
-      try {
-        const response = await fetch("/api/suggest", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ gameName, note, user }),
-        });
-        const data = await response.json().catch(() => null);
-        delivered = response.ok && data?.ok === true;
-      } catch (_) {
-        delivered = false;
-      }
+      let savedToFirebase = false;
+      let deliveredToTelegram = false;
+
+      const fbPromise =
+        window.TapZonePresence && typeof window.TapZonePresence.pushSuggestion === "function"
+          ? window.TapZonePresence.pushSuggestion({ gameName, note, user })
+              .then((res) => Boolean(res && res.ok))
+              .catch(() => false)
+          : Promise.resolve(false);
+
+      const apiPromise = fetch("/api/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gameName, note, user }),
+      })
+        .then(async (response) => {
+          const data = await response.json().catch(() => null);
+          return response.ok && data?.ok === true;
+        })
+        .catch(() => false);
+
+      [savedToFirebase, deliveredToTelegram] = await Promise.all([fbPromise, apiPromise]);
 
       submitBtn.disabled = false;
       submitBtn.textContent = originalLabel;
 
-      if (delivered) {
+      if (savedToFirebase || deliveredToTelegram) {
         try {
           tg?.HapticFeedback?.notificationOccurred?.("success");
         } catch (_) {}
-        showToast("🚀 Suggestion sent to Admin! Thanks!");
+        showToast("✅ Sent to Admin!");
         gameInput.value = "";
         if (noteInput) noteInput.value = "";
         if (fallbackBox) fallbackBox.classList.add("hidden");
@@ -1926,6 +1936,9 @@
     const totalOnlineEl = document.getElementById("adminTotalOnline");
     const gameBreakdownEl = document.getElementById("adminGameBreakdown");
     const playersListEl = document.getElementById("adminPlayersList");
+    const suggestBadgeEl = document.getElementById("adminSuggestBadge");
+    const suggestionsListEl = document.getElementById("adminSuggestionsList");
+    const clearAllBtn = document.getElementById("btnClearAllSuggestions");
 
     const pinModal = document.getElementById("adminPinModal");
     const closePinBtn = document.getElementById("btnCloseAdminPin");
@@ -1937,8 +1950,75 @@
 
     let isUnlocked = false;
     let unsubscribe = null;
+    let unsubscribeSuggestions = null;
     let tapTimestamps = [];
     let latestSummary = { total: 0, byGame: {}, players: [] };
+    let latestSuggestions = [];
+
+    function formatShortTime(ts) {
+      if (!ts) return "just now";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return `${diffSec}s ago`;
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+      return `${Math.floor(diffSec / 3600)}h ago`;
+    }
+
+    function renderSuggestionsInbox(list) {
+      latestSuggestions = Array.isArray(list) ? list : [];
+      if (suggestBadgeEl) {
+        suggestBadgeEl.textContent = `💡 ${latestSuggestions.length}`;
+        suggestBadgeEl.classList.toggle("hidden", latestSuggestions.length === 0);
+      }
+      if (!suggestionsListEl) return;
+      suggestionsListEl.innerHTML = "";
+
+      if (latestSuggestions.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "admin-empty-note";
+        empty.textContent = "No player game requests yet.";
+        suggestionsListEl.appendChild(empty);
+        return;
+      }
+
+      for (const item of latestSuggestions) {
+        const card = document.createElement("div");
+        card.className = "admin-suggest-item";
+
+        const body = document.createElement("div");
+        body.className = "admin-suggest-body";
+
+        const title = document.createElement("span");
+        title.className = "admin-suggest-game";
+        title.textContent = item.gameName;
+        body.appendChild(title);
+
+        if (item.note) {
+          const noteEl = document.createElement("span");
+          noteEl.className = "admin-suggest-note";
+          noteEl.textContent = item.note;
+          body.appendChild(noteEl);
+        }
+
+        const senderName = item.user?.first_name || "Guest";
+        const senderHandle = item.user?.username ? ` (@${item.user.username})` : "";
+        const meta = document.createElement("span");
+        meta.className = "admin-suggest-meta";
+        meta.textContent = `${senderName}${senderHandle} • ${formatShortTime(item.ts)}`;
+        body.appendChild(meta);
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "btn-clear-suggest";
+        clearBtn.textContent = "Clear";
+        clearBtn.addEventListener("click", () => {
+          window.TapZonePresence?.clearSuggestion?.(item.id);
+        });
+
+        card.appendChild(body);
+        card.appendChild(clearBtn);
+        suggestionsListEl.appendChild(card);
+      }
+    }
 
     function renderMonitorSummary(summary) {
       latestSummary = summary || { total: 0, byGame: {}, players: [] };
@@ -2016,7 +2096,17 @@
           renderMonitorSummary(summary);
         });
       }
+
+      if (!unsubscribeSuggestions && window.TapZonePresence && typeof window.TapZonePresence.subscribeSuggestions === "function") {
+        unsubscribeSuggestions = window.TapZonePresence.subscribeSuggestions((list) => {
+          renderSuggestionsInbox(list);
+        });
+      }
     }
+
+    clearAllBtn?.addEventListener("click", () => {
+      window.TapZonePresence?.clearAllSuggestions?.();
+    });
 
     const currentTgId = tg?.initDataUnsafe?.user?.id;
     let restoredPin = false;

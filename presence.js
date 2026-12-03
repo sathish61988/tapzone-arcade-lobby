@@ -213,6 +213,103 @@
         }
       };
     },
+
+    async pushSuggestion({ gameName, note, user }) {
+      const payload = {
+        gameName: String(gameName || "").trim().slice(0, 60),
+        note: String(note || "").trim().slice(0, 180),
+        user: {
+          id: user && user.id ? Number(user.id) || 0 : 0,
+          first_name: user && user.first_name ? String(user.first_name).trim().slice(0, 48) : "Guest",
+          username: user && user.username ? String(user.username).replace(/^@/, "").trim().slice(0, 48) : "",
+        },
+        ts: Date.now(),
+        status: "new",
+      };
+
+      try {
+        const db = await getDatabase();
+        const ref = db.ref("suggestions").push();
+        await ref.set({
+          ...payload,
+          ts: window.firebase.database.ServerValue.TIMESTAMP,
+        });
+        return { ok: true, id: ref.key };
+      } catch (_) {
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL}/suggestions.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) return { ok: false };
+          const data = await res.json().catch(() => null);
+          return { ok: true, id: data && data.name ? data.name : null };
+        } catch (__) {
+          return { ok: false };
+        }
+      }
+    },
+
+    subscribeSuggestions(callback) {
+      if (typeof callback !== "function") return () => {};
+      let active = true;
+      let queryRef = null;
+      let onValueFn = null;
+
+      getDatabase()
+        .then((db) => {
+          if (!active) return;
+          queryRef = db.ref("suggestions").orderByChild("ts").limitToLast(30);
+          onValueFn = (snap) => {
+            if (!active) return;
+            const raw = snap.val() || {};
+            const list = Object.entries(raw)
+              .map(([id, item]) => ({
+                id,
+                gameName: String(item?.gameName || "Unknown Game"),
+                note: String(item?.note || ""),
+                user: item?.user || {},
+                ts: Number(item?.ts || 0),
+                status: String(item?.status || "new"),
+              }))
+              .sort((a, b) => b.ts - a.ts);
+            callback(list);
+          };
+          queryRef.on("value", onValueFn);
+        })
+        .catch(() => {});
+
+      return () => {
+        active = false;
+        if (queryRef && onValueFn) {
+          try {
+            queryRef.off("value", onValueFn);
+          } catch (_) {}
+        }
+      };
+    },
+
+    async clearSuggestion(id) {
+      if (!id) return false;
+      try {
+        const db = await getDatabase();
+        await db.ref(`suggestions/${id}`).remove();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    },
+
+    async clearAllSuggestions() {
+      try {
+        const db = await getDatabase();
+        await db.ref("suggestions").remove();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    },
   };
 
   startPresence();

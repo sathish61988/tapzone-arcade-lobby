@@ -139,6 +139,7 @@
   <button id="btnAdminLive" class="admin-live-pill" type="button" aria-label="Open Admin Live Monitor">
     <span class="admin-live-dot" aria-hidden="true"></span>
     <span>Live: <strong id="adminLiveCount">0</strong></span>
+    <span id="adminSuggestBadge" class="admin-suggest-badge hidden">💡 0</span>
   </button>
 
   <!-- Admin PIN Unlock Modal (Desktop 5-tap trigger) -->
@@ -186,6 +187,14 @@
       <div class="admin-section">
         <span class="suggest-section-label">Active Players</span>
         <div id="adminPlayersList" class="admin-players-list"></div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-head">
+          <span class="suggest-section-label">💡 Player Suggestions</span>
+          <button id="btnClearAllSuggestions" class="btn-clear-suggest" type="button">Clear All</button>
+        </div>
+        <div id="adminSuggestionsList" class="admin-suggestions-list"></div>
       </div>
     </div>
   </div>

@@ -48,7 +48,12 @@ module.exports = async function handler(req, res) {
   if (!botToken) {
     res.statusCode = 500;
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ ok: false, error: "Telegram bot environment not configured" }));
+    res.end(
+      JSON.stringify({
+        ok: false,
+        error: "BOT_TOKEN environment variable is missing in Vercel project settings.",
+      })
+    );
     return;
   }
 
@@ -83,9 +88,17 @@ module.exports = async function handler(req, res) {
 
     const tgData = await tgRes.json().catch(() => null);
     if (!tgRes.ok || !tgData || tgData.ok !== true) {
-      res.statusCode = 502;
+      const isForbidden = tgRes.status === 403 || (tgData && tgData.error_code === 403);
+      res.statusCode = isForbidden ? 403 : 502;
       res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify({ ok: false, error: "Failed to deliver Telegram message" }));
+      res.end(
+        JSON.stringify({
+          ok: false,
+          error: isForbidden
+            ? "Telegram returned 403 Forbidden. Admin (319891668) must open @TapZoneArcadeBot and press /start first."
+            : (tgData && tgData.description) || "Failed to deliver Telegram message",
+        })
+      );
       return;
     }
 
