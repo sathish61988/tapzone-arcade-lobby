@@ -135,9 +135,65 @@
     </div>
   </div>
 
+  <!-- Admin-Only Floating Live Online Pill (hidden for regular players) -->
+  <button id="btnAdminLive" class="admin-live-pill" type="button" aria-label="Open Admin Live Monitor">
+    <span class="admin-live-dot" aria-hidden="true"></span>
+    <span>Live: <strong id="adminLiveCount">0</strong></span>
+  </button>
+
+  <!-- Admin PIN Unlock Modal (Desktop 5-tap trigger) -->
+  <div id="adminPinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-pin-title">
+    <div class="suggest-modal-card admin-pin-card">
+      <button id="btnCloseAdminPin" class="modal-close-btn" type="button" aria-label="Close admin PIN">✕</button>
+      <div class="suggest-modal-head">
+        <h2 id="admin-pin-title" class="suggest-title">🔐 Admin Access</h2>
+        <p class="suggest-subtitle">Enter 4-digit PIN to open Live Monitor</p>
+      </div>
+      <form id="adminPinForm" class="suggest-form" novalidate>
+        <input
+          id="adminPinInput"
+          class="suggest-input admin-pin-input"
+          type="password"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="••••"
+          autocomplete="off"
+        />
+        <button id="btnSubmitAdminPin" class="btn-suggest-submit" type="submit">Unlock Monitor</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Live Monitor Modal -->
+  <div id="adminLiveModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-live-title">
+    <div class="suggest-modal-card admin-live-card">
+      <button id="btnCloseAdminLive" class="modal-close-btn" type="button" aria-label="Close live monitor">✕</button>
+      <div class="suggest-modal-head">
+        <h2 id="admin-live-title" class="suggest-title">🟢 Live Online Monitor</h2>
+        <p class="suggest-subtitle">Real-time players across TapZone Arcade</p>
+      </div>
+
+      <div class="admin-total-banner">
+        <span class="admin-total-label">Total Online Right Now</span>
+        <strong id="adminTotalOnline" class="admin-total-value">0</strong>
+      </div>
+
+      <div class="admin-section">
+        <span class="suggest-section-label">By Game</span>
+        <div id="adminGameBreakdown" class="admin-game-grid"></div>
+      </div>
+
+      <div class="admin-section">
+        <span class="suggest-section-label">Active Players</span>
+        <div id="adminPlayersList" class="admin-players-list"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <script src="presence.js" data-game="Lobby"></script>
   <script src="app.js"></script>
 </body>
 </html>

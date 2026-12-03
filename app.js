@@ -1903,7 +1903,195 @@
     });
   }
 
+  /* ---------------- Admin-Only Live Online Monitor ---------------- */
+  const ADMIN_TG_ID = 319891668;
+  const ADMIN_PIN = "4321";
+  const ADMIN_UNLOCK_KEY = "tapzone_admin_unlocked";
+  const MONITORED_GAMES = [
+    "Lobby",
+    "Ludo Express",
+    "Snakes & Ladders",
+    "Screw Jam",
+    "Neon Pipe Flow",
+    "Carrom Disc Pool",
+    "Sweet Block Blast",
+    "Water Sort 3D",
+  ];
+
+  function initAdminLiveMonitor() {
+    const liveBtn = document.getElementById("btnAdminLive");
+    const liveCountEl = document.getElementById("adminLiveCount");
+    const liveModal = document.getElementById("adminLiveModal");
+    const closeLiveBtn = document.getElementById("btnCloseAdminLive");
+    const totalOnlineEl = document.getElementById("adminTotalOnline");
+    const gameBreakdownEl = document.getElementById("adminGameBreakdown");
+    const playersListEl = document.getElementById("adminPlayersList");
+
+    const pinModal = document.getElementById("adminPinModal");
+    const closePinBtn = document.getElementById("btnCloseAdminPin");
+    const pinForm = document.getElementById("adminPinForm");
+    const pinInput = document.getElementById("adminPinInput");
+    const brandTrigger = document.querySelector(".brand-compact");
+
+    if (!liveBtn || !liveModal) return;
+
+    let isUnlocked = false;
+    let unsubscribe = null;
+    let tapTimestamps = [];
+    let latestSummary = { total: 0, byGame: {}, players: [] };
+
+    function renderMonitorSummary(summary) {
+      latestSummary = summary || { total: 0, byGame: {}, players: [] };
+      const total = Number(latestSummary.total) || 0;
+      if (liveCountEl) liveCountEl.textContent = String(total);
+      if (totalOnlineEl) totalOnlineEl.textContent = String(total);
+
+      if (gameBreakdownEl) {
+        gameBreakdownEl.innerHTML = "";
+        const extraGames = Object.keys(latestSummary.byGame || {}).filter(
+          (g) => !MONITORED_GAMES.includes(g)
+        );
+        const orderedGames = [...MONITORED_GAMES, ...extraGames];
+
+        for (const gameName of orderedGames) {
+          const count = Number((latestSummary.byGame && latestSummary.byGame[gameName]) || 0);
+          const row = document.createElement("div");
+          row.className = "admin-game-row";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "admin-game-name";
+          nameSpan.textContent = gameName;
+
+          const countSpan = document.createElement("span");
+          countSpan.className = `admin-game-count${count === 0 ? " is-zero" : ""}`;
+          countSpan.textContent = String(count);
+
+          row.appendChild(nameSpan);
+          row.appendChild(countSpan);
+          gameBreakdownEl.appendChild(row);
+        }
+      }
+
+      if (playersListEl) {
+        playersListEl.innerHTML = "";
+        const list = Array.isArray(latestSummary.players) ? latestSummary.players : [];
+        if (list.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "admin-empty-note";
+          empty.textContent = "No active sessions in the last 75s.";
+          playersListEl.appendChild(empty);
+        } else {
+          for (const p of list) {
+            const row = document.createElement("div");
+            row.className = "admin-player-row";
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "admin-player-name";
+            nameSpan.textContent = p.tgId ? `${p.name} (#${p.tgId})` : p.name;
+
+            const metaSpan = document.createElement("span");
+            metaSpan.className = "admin-player-meta";
+            metaSpan.textContent = p.game;
+
+            row.appendChild(nameSpan);
+            row.appendChild(metaSpan);
+            playersListEl.appendChild(row);
+          }
+        }
+      }
+    }
+
+    function unlockAdminMonitor() {
+      if (isUnlocked) return;
+      isUnlocked = true;
+      try {
+        sessionStorage.setItem(ADMIN_UNLOCK_KEY, "1");
+      } catch (_) {}
+
+      liveBtn.classList.add("is-admin-visible");
+      renderMonitorSummary(latestSummary);
+
+      if (!unsubscribe && window.TapZonePresence && typeof window.TapZonePresence.subscribeOnline === "function") {
+        unsubscribe = window.TapZonePresence.subscribeOnline((summary) => {
+          renderMonitorSummary(summary);
+        });
+      }
+    }
+
+    const currentTgId = tg?.initDataUnsafe?.user?.id;
+    let restoredPin = false;
+    try {
+      restoredPin = sessionStorage.getItem(ADMIN_UNLOCK_KEY) === "1";
+    } catch (_) {}
+
+    if (currentTgId === ADMIN_TG_ID || restoredPin) {
+      unlockAdminMonitor();
+    }
+
+    function openPinModal() {
+      if (!pinModal || !pinInput) return;
+      pinInput.value = "";
+      pinModal.classList.remove("hidden");
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function closePinModal() {
+      pinModal?.classList.add("hidden");
+    }
+
+    brandTrigger?.addEventListener("click", () => {
+      if (isUnlocked) return;
+      const now = Date.now();
+      tapTimestamps = tapTimestamps.filter((t) => now - t <= 2000);
+      tapTimestamps.push(now);
+      if (tapTimestamps.length >= 5) {
+        tapTimestamps = [];
+        openPinModal();
+      }
+    });
+
+    closePinBtn?.addEventListener("click", closePinModal);
+    pinModal?.addEventListener("click", (e) => {
+      if (e.target === pinModal) closePinModal();
+    });
+
+    pinForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = (pinInput?.value || "").trim();
+      if (entered === ADMIN_PIN) {
+        closePinModal();
+        unlockAdminMonitor();
+        showToast("🟢 Admin Live Monitor unlocked");
+      } else {
+        if (pinInput) {
+          pinInput.value = "";
+          pinInput.focus();
+        }
+        showToast("Invalid PIN");
+      }
+    });
+
+    liveBtn.addEventListener("click", () => {
+      if (!isUnlocked) return;
+      renderMonitorSummary(latestSummary);
+      liveModal.classList.remove("hidden");
+    });
+
+    closeLiveBtn?.addEventListener("click", () => liveModal.classList.add("hidden"));
+    liveModal.addEventListener("click", (e) => {
+      if (e.target === liveModal) liveModal.classList.add("hidden");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        liveModal.classList.add("hidden");
+        closePinModal();
+      }
+    });
+  }
+
   initProfile();
   renderGames();
   initSuggestionBox();
+  initAdminLiveMonitor();
 })();
