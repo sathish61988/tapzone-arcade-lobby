@@ -245,6 +245,209 @@
       cursor: not-allowed;
     }
 
+    /* Fullscreen CG Spin Stage */
+    .tz-cg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 980;
+      background: rgba(4, 7, 17, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .tz-cg-overlay.hidden {
+      display: none !important;
+    }
+
+    .tz-cg-overlay.is-open {
+      opacity: 1;
+    }
+
+    .tz-cg-confetti {
+      position: fixed;
+      inset: 0;
+      z-index: 981;
+      pointer-events: none;
+    }
+
+    .tz-cg-wheel-box {
+      position: relative;
+      z-index: 982;
+      width: 304px;
+      height: 304px;
+      display: grid;
+      place-items: center;
+      transform: scale(0.32);
+      transition: transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tz-cg-overlay.is-open .tz-cg-wheel-box {
+      transform: scale(1);
+    }
+
+    .tz-cg-bezel {
+      position: relative;
+      width: 304px;
+      height: 304px;
+      border-radius: 50%;
+      padding: 15px;
+      background: conic-gradient(
+        #fef08a 0deg,
+        #ca8a04 45deg,
+        #fde047 90deg,
+        #92400e 135deg,
+        #fef08a 180deg,
+        #b45309 225deg,
+        #fde047 270deg,
+        #78350f 315deg,
+        #fef08a 360deg
+      );
+      box-shadow:
+        0 0 42px rgba(250, 204, 21, 0.38),
+        0 20px 50px rgba(0, 0, 0, 0.82),
+        inset 0 2px 5px rgba(255, 255, 255, 0.72),
+        inset 0 -3px 6px rgba(69, 26, 3, 0.85);
+      display: grid;
+      place-items: center;
+    }
+
+    .tz-cg-led {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: none;
+      transform: translate(-50%, -50%);
+      transition: background 0.08s ease, box-shadow 0.08s ease;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .tz-cg-led.is-lit-gold {
+      background: #fef08a;
+      box-shadow: 0 0 8px #fde047, 0 0 14px #f59e0b;
+    }
+
+    .tz-cg-led.is-lit-cyan {
+      background: #67e8f9;
+      box-shadow: 0 0 8px #00f0ff, 0 0 14px #06b6d4;
+    }
+
+    .tz-cg-wheel-canvas {
+      width: 274px;
+      height: 274px;
+      border-radius: 50%;
+      display: block;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55);
+      will-change: transform;
+    }
+
+    .tz-cg-sheen {
+      position: absolute;
+      inset: 15px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 30% 22%,
+        rgba(255, 255, 255, 0.36) 0%,
+        rgba(255, 255, 255, 0.1) 36%,
+        rgba(0, 0, 0, 0.12) 72%,
+        rgba(0, 0, 0, 0.42) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tz-cg-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(0deg);
+      transform-origin: 50% 6px;
+      z-index: 5;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 28px solid #fef08a;
+      filter: drop-shadow(0 3px 8px rgba(250, 204, 21, 0.95));
+      transition: transform 0.07s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .tz-cg-pointer.is-tick {
+      transform: translateX(-50%) rotate(-24deg);
+    }
+
+    .tz-cg-hub {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fde047 45%, #b45309 100%);
+      border: 3px solid #0f172a;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), 0 0 14px rgba(250, 204, 21, 0.65);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .tz-cg-win-wrap {
+      position: relative;
+      z-index: 982;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-height: 92px;
+    }
+
+    .tz-cg-win-badge {
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.28), rgba(180, 83, 9, 0.55));
+      border: 2px solid #fde047;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.45);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fef08a;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      transform: scale(0.7);
+      opacity: 0;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .tz-cg-win-badge.is-visible {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .tz-cg-collect-btn {
+      height: 42px;
+      padding: 0 34px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1e1b4b;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.45);
+    }
+
+    .tz-cg-collect-btn:active {
+      transform: scale(0.96);
+    }
+
     .tz-econ-left {
       display: flex;
       align-items: center;
@@ -926,6 +1129,23 @@
     </div>
   </div>
 
+  <!-- Fullscreen CG Spin Stage -->
+  <div id="tzCgOverlay" class="tz-cg-overlay hidden" role="dialog" aria-modal="true" aria-label="Spinning Wheel">
+    <canvas id="tzCgConfetti" class="tz-cg-confetti"></canvas>
+    <div class="tz-cg-wheel-box">
+      <div id="tzCgPointer" class="tz-cg-pointer" aria-hidden="true"></div>
+      <div id="tzCgBezel" class="tz-cg-bezel">
+        <canvas id="tzCgWheelCanvas" class="tz-cg-wheel-canvas" width="548" height="548"></canvas>
+        <div class="tz-cg-sheen" aria-hidden="true"></div>
+        <div class="tz-cg-hub" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="tz-cg-win-wrap">
+      <div id="tzCgWinBadge" class="tz-cg-win-badge"></div>
+      <button id="tzCgCollectBtn" class="tz-cg-collect-btn hidden" type="button">✨ Collect</button>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -995,6 +1215,13 @@
       const redeemSubmit = document.getElementById("tzBtnRedeemSubmit");
       const redeemReceipt = document.getElementById("tzRedeemReceipt");
       const wheelCanvas = document.getElementById("tzWheelCanvas");
+      const cgOverlay = document.getElementById("tzCgOverlay");
+      const cgWheelCanvas = document.getElementById("tzCgWheelCanvas");
+      const cgBezel = document.getElementById("tzCgBezel");
+      const cgPointer = document.getElementById("tzCgPointer");
+      const cgConfetti = document.getElementById("tzCgConfetti");
+      const cgWinBadge = document.getElementById("tzCgWinBadge");
+      const cgCollectBtn = document.getElementById("tzCgCollectBtn");
       const spinStatusEl = document.getElementById("tzSpinStatus");
       const spinResultEl = document.getElementById("tzSpinResult");
       const btnSpinNow = document.getElementById("tzBtnSpinNow");
@@ -1354,39 +1581,206 @@
         return adSpinDate === getTodayStr() ? adSpinsUsed : 0;
       }
 
-      function drawWheel() {
-        if (!wheelCanvas) return;
-        const ctx = wheelCanvas.getContext("2d");
+      function drawWheelOnCanvas(canvasEl, highlightIdx) {
+        if (!canvasEl) return;
+        const ctx = canvasEl.getContext("2d");
         if (!ctx) return;
-        const size = wheelCanvas.width;
+        const size = canvasEl.width;
         const r = size / 2;
         const sliceAngle = (Math.PI * 2) / SPIN_SEGMENTS.length;
+        const isLarge = size > 240;
 
         ctx.clearRect(0, 0, size, size);
         SPIN_SEGMENTS.forEach((seg, i) => {
           const start = -Math.PI / 2 + i * sliceAngle;
           const end = start + sliceAngle;
+          const isWinner = highlightIdx === i;
 
           ctx.beginPath();
           ctx.moveTo(r, r);
           ctx.arc(r, r, r, start, end);
           ctx.closePath();
-          ctx.fillStyle = seg.color;
+
+          if (isWinner) {
+            const grad = ctx.createRadialGradient(r, r, r * 0.1, r, r, r);
+            grad.addColorStop(0, "#fef08a");
+            grad.addColorStop(0.65, "#f59e0b");
+            grad.addColorStop(1, seg.color);
+            ctx.fillStyle = grad;
+          } else {
+            ctx.fillStyle = seg.color;
+          }
           ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+
+          ctx.lineWidth = isLarge ? (isWinner ? 5 : 3) : 2;
+          ctx.strokeStyle = isWinner ? "#fef08a" : "rgba(255,255,255,0.32)";
           ctx.stroke();
 
           ctx.save();
           ctx.translate(r, r);
           ctx.rotate(start + sliceAngle / 2);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "900 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+          ctx.fillStyle = isWinner ? "#1e1b4b" : "#ffffff";
+          ctx.font = (isLarge ? "900 28px " : "900 13px ") + "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
           ctx.textAlign = "right";
           ctx.textBaseline = "middle";
-          ctx.fillText(seg.shortLabel, r - 14, 0);
+          ctx.fillText(isLarge ? seg.label : seg.shortLabel, r - (isLarge ? 26 : 14), 0);
           ctx.restore();
         });
+      }
+
+      function drawWheel(highlightIdx) {
+        drawWheelOnCanvas(wheelCanvas, highlightIdx);
+        drawWheelOnCanvas(cgWheelCanvas, highlightIdx);
+      }
+
+      // Build 18 LED bulbs around the 304px bezel once
+      const cgLeds = [];
+      (function initCgLeds() {
+        if (!cgBezel) return;
+        const count = 18;
+        const center = 152;
+        const radius = 144;
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+          const dot = document.createElement("span");
+          dot.className = "tz-cg-led";
+          dot.style.left = (center + Math.cos(angle) * radius).toFixed(1) + "px";
+          dot.style.top = (center + Math.sin(angle) * radius).toFixed(1) + "px";
+          cgBezel.appendChild(dot);
+          cgLeds.push(dot);
+        }
+      })();
+
+      let audioCtx = null;
+      function playWheelTickSound() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.035);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } catch (_) {}
+      }
+
+      let confettiRaf = null;
+      function startGoldenConfetti() {
+        if (!cgConfetti) return;
+        const ctx = cgConfetti.getContext("2d");
+        if (!ctx) return;
+        cgConfetti.width = window.innerWidth;
+        cgConfetti.height = window.innerHeight;
+        const cx = cgConfetti.width / 2;
+        const cy = cgConfetti.height / 2;
+        const palette = ["#fef08a", "#fbbf24", "#f59e0b", "#00f0ff", "#ff2e97", "#ffffff"];
+        const particles = Array.from({ length: 64 }, () => {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 3 + Math.random() * 8;
+          return {
+            x: cx,
+            y: cy - 20,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 3.5,
+            size: 4 + Math.random() * 5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.25,
+            life: 1
+          };
+        });
+
+        function frame() {
+          ctx.clearRect(0, 0, cgConfetti.width, cgConfetti.height);
+          let alive = false;
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.22;
+            p.rot += p.vr;
+            p.life -= 0.013;
+            if (p.life > 0) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+              ctx.restore();
+            }
+          }
+          if (alive) {
+            confettiRaf = requestAnimationFrame(frame);
+          } else {
+            ctx.clearRect(0, 0, cgConfetti.width, cgConfetti.height);
+            confettiRaf = null;
+          }
+        }
+        if (confettiRaf) cancelAnimationFrame(confettiRaf);
+        confettiRaf = requestAnimationFrame(frame);
+      }
+
+      let ledTimer = null;
+      function startLedChase(fast) {
+        stopLedChase();
+        let step = 0;
+        ledTimer = setInterval(() => {
+          cgLeds.forEach((dot, idx) => {
+            dot.classList.remove("is-lit-gold", "is-lit-cyan");
+            if ((idx + step) % 3 === 0) dot.classList.add("is-lit-gold");
+            else if ((idx + step) % 3 === 1 && !fast) dot.classList.add("is-lit-cyan");
+          });
+          step = (step + 1) % 3;
+        }, fast ? 85 : 220);
+      }
+
+      function stopLedChase() {
+        if (ledTimer) {
+          clearInterval(ledTimer);
+          ledTimer = null;
+        }
+        cgLeds.forEach((dot) => dot.classList.remove("is-lit-gold", "is-lit-cyan"));
+      }
+
+      let autoCloseTimer = null;
+      function closeCgStage() {
+        if (autoCloseTimer) {
+          clearTimeout(autoCloseTimer);
+          autoCloseTimer = null;
+        }
+        stopLedChase();
+        if (confettiRaf) {
+          cancelAnimationFrame(confettiRaf);
+          confettiRaf = null;
+        }
+        if (cgOverlay) {
+          cgOverlay.classList.remove("is-open");
+          setTimeout(() => {
+            cgOverlay.classList.add("hidden");
+            if (cgWinBadge) {
+              cgWinBadge.classList.remove("is-visible");
+              cgWinBadge.textContent = "";
+            }
+            if (cgCollectBtn) cgCollectBtn.classList.add("hidden");
+            drawWheel(-1);
+          }, 260);
+        }
+        spinBusy = false;
+        renderSpinUI();
+      }
+
+      if (cgCollectBtn) {
+        cgCollectBtn.addEventListener("click", closeCgStage);
       }
 
       function pickWeightedSegmentIndex() {
@@ -1451,39 +1845,95 @@
         const winIndex = pickWeightedSegmentIndex();
         const seg = SPIN_SEGMENTS[winIndex];
         const sliceDeg = 360 / SPIN_SEGMENTS.length;
-        // Slice i center starts at (i + 0.5) * sliceDeg clockwise from top pointer
         const targetCenterDeg = (winIndex + 0.5) * sliceDeg;
         const desiredMod = (360 - targetCenterDeg + 360) % 360;
         const currentMod = ((wheelRotation % 360) + 360) % 360;
         const delta = (desiredMod - currentMod + 360) % 360;
-        wheelRotation += 360 * 5 + delta;
+        const startRot = wheelRotation;
+        const endRot = wheelRotation + 360 * 6 + delta;
+        wheelRotation = endRot;
 
-        if (wheelCanvas) {
-          wheelCanvas.style.transform = "rotate(" + wheelRotation + "deg)";
+        drawWheel(-1);
+        if (cgWinBadge) {
+          cgWinBadge.classList.remove("is-visible");
+          cgWinBadge.textContent = "";
         }
+        if (cgCollectBtn) cgCollectBtn.classList.add("hidden");
 
-        setTimeout(async () => {
+        // Open Fullscreen CG Stage with zoom-in spring animation
+        if (cgOverlay) {
+          cgOverlay.classList.remove("hidden");
+          void cgOverlay.offsetWidth;
+          cgOverlay.classList.add("is-open");
+        }
+        startLedChase(true);
+
+        const duration = 4200;
+        const startTime = performance.now();
+        let lastSliceCross = Math.floor(startRot / sliceDeg);
+
+        function animateSpin(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          // Smooth quintic ease-out
+          const eased = 1 - Math.pow(1 - t, 4.2);
+          const currRot = startRot + (endRot - startRot) * eased;
+
+          if (cgWheelCanvas) cgWheelCanvas.style.transform = "rotate(" + currRot + "deg)";
+          if (wheelCanvas) wheelCanvas.style.transform = "rotate(" + currRot + "deg)";
+
+          const currSlice = Math.floor(currRot / sliceDeg);
+          if (currSlice !== lastSliceCross) {
+            lastSliceCross = currSlice;
+            playWheelTickSound();
+            try { tg?.HapticFeedback?.selectionChanged?.(); } catch (_) {}
+            if (cgPointer) {
+              cgPointer.classList.add("is-tick");
+              setTimeout(() => cgPointer.classList.remove("is-tick"), 75);
+            }
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animateSpin);
+            return;
+          }
+
+          // Wheel stopped -> Win celebration
+          drawWheel(winIndex);
+          startLedChase(false);
+
           if (seg.coins > 0) {
             coins += seg.coins;
             renderBalances();
-            await syncUserFields({ coins }).catch(() => {});
+            syncUserFields({ coins }).catch(() => {});
             try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
+            startGoldenConfetti();
+            if (cgWinBadge) {
+              cgWinBadge.textContent = "+" + seg.coins + " COINS";
+              cgWinBadge.classList.add("is-visible");
+            }
             if (spinResultEl) {
-              spinResultEl.textContent = "🎉 You won " + seg.coins + " Coins!";
+              spinResultEl.textContent = "🎉 +" + seg.coins + " Coins!";
               spinResultEl.classList.remove("hidden");
             }
-            notify("🎡 +" + seg.coins + " Coins won!");
+            notify("🎡 +" + seg.coins + " Coins added!");
           } else {
             try { tg?.HapticFeedback?.notificationOccurred?.("warning"); } catch (_) {}
+            if (cgWinBadge) {
+              cgWinBadge.textContent = "🍀 Better Luck!";
+              cgWinBadge.classList.add("is-visible");
+            }
             if (spinResultEl) {
-              spinResultEl.textContent = "🍀 Better Luck Next Time!";
+              spinResultEl.textContent = "🍀 Better Luck!";
               spinResultEl.classList.remove("hidden");
             }
             notify("🍀 Better Luck Next Time!");
           }
-          spinBusy = false;
-          renderSpinUI();
-        }, 4100);
+
+          if (cgCollectBtn) cgCollectBtn.classList.remove("hidden");
+          autoCloseTimer = setTimeout(closeCgStage, 2500);
+        }
+
+        setTimeout(() => requestAnimationFrame(animateSpin), 220);
       }
 
       if (btnSpinNow) {
@@ -1525,7 +1975,8 @@
               extraSpins += 1;
               await syncUserFields({ adSpinDate, adSpinsUsed, extraSpins });
               try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
-              notify("🎬 Extra Spin unlocked!");
+              adBusy = false;
+              executeSpin(false);
             })
             .catch(() => {
               notify("⚠️ Ad not completed. Please try again.");
