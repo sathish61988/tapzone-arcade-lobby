@@ -10,12 +10,12 @@
   <script src="https://libtl.com/sdk.js" data-zone="12401858" data-sdk="show_12401858" async></script>
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* Economy Top Bar (Coins + ₹100 Wallet) */
+    /* Economy Top Bar (Coins + Wallet) */
     .tz-economy-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-shrink: 0;
       padding: 2px max(12px, var(--safe-right)) 6px max(12px, var(--safe-left));
     }
@@ -27,13 +27,14 @@
       justify-content: space-between;
       gap: 6px;
       min-width: 0;
-      height: 34px;
-      padding: 0 10px;
+      height: 36px;
+      padding: 0 9px;
       border-radius: 999px;
       cursor: pointer;
       font-family: inherit;
       color: var(--text-primary);
       transition: transform 0.12s ease, filter 0.15s ease;
+      overflow: hidden;
     }
 
     .tz-econ-pill:active {
@@ -52,112 +53,191 @@
       box-shadow: 0 3px 10px rgba(46, 229, 157, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
-    .tz-econ-pill--spin {
-      flex: 0 0 auto;
-      background: linear-gradient(180deg, rgba(255, 46, 151, 0.28), rgba(126, 34, 206, 0.4));
-      border: 1px solid rgba(255, 46, 151, 0.7);
-      box-shadow: 0 3px 10px rgba(255, 46, 151, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      padding: 0 10px;
+    .tz-econ-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
-    .tz-spin-badge {
-      font-size: 11px;
+    .tz-econ-icon {
+      font-size: 14px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .tz-econ-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.08;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .tz-econ-label {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .tz-econ-value {
+      font-size: 11.5px;
       font-weight: 900;
       color: #fff;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
-    /* Spin Wheel Modal */
-    .tz-modal-card--spin {
-      border-color: rgba(255, 46, 151, 0.6);
+    .tz-econ-cta {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Header Admin Button (@satEvl / 319891668 only) */
+    .tz-btn-admin-sm {
+      display: inline-flex;
       align-items: center;
-      text-align: center;
+      gap: 3px;
+      height: 29px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(46, 229, 157, 0.65);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.28), rgba(6, 95, 70, 0.45));
+      color: #d1fae5;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      font-family: inherit;
     }
 
-    .tz-modal-card--spin .suggest-modal-head {
-      padding-right: 0;
-      width: 100%;
+    .tz-btn-admin-sm:active {
+      transform: scale(0.95);
+    }
+
+    /* Inline Lobby Spin Wheel Card */
+    .tz-inline-spin {
+      flex-shrink: 0;
+      margin: 0 max(12px, var(--safe-right)) 6px max(12px, var(--safe-left));
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(19, 29, 61, 0.88), rgba(10, 16, 36, 0.94));
+      border: 1px solid rgba(255, 46, 151, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 46, 151, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 11px;
     }
 
     .tz-wheel-stage {
       position: relative;
-      width: 228px;
-      height: 228px;
-      margin: 4px auto 2px;
+      width: 86px;
+      height: 86px;
+      flex-shrink: 0;
       display: grid;
       place-items: center;
     }
 
     .tz-wheel-pointer {
       position: absolute;
-      top: -8px;
+      top: -5px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 3;
       width: 0;
       height: 0;
-      border-left: 11px solid transparent;
-      border-right: 11px solid transparent;
-      border-top: 20px solid #ffd166;
-      filter: drop-shadow(0 2px 6px rgba(255, 209, 102, 0.85));
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 11px solid #ffd166;
+      filter: drop-shadow(0 1px 4px rgba(255, 209, 102, 0.85));
     }
 
     .tz-wheel-canvas {
-      width: 220px;
-      height: 220px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
-      border: 4px solid rgba(255, 209, 102, 0.85);
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.55);
+      border: 2.5px solid rgba(255, 209, 102, 0.85);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.5);
       transition: transform 4s cubic-bezier(0.14, 0.85, 0.22, 1);
       will-change: transform;
     }
 
     .tz-wheel-hub {
       position: absolute;
-      width: 34px;
-      height: 34px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fff 0%, #ffd166 55%, #b45309 100%);
-      border: 2px solid #060913;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      border: 1.5px solid #060913;
       z-index: 2;
       pointer-events: none;
     }
 
+    .tz-inline-spin-info {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tz-inline-spin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tz-inline-spin-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+    }
+
     .tz-spin-status {
-      font-size: 12px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text-secondary);
+      line-height: 1.25;
     }
 
     .tz-spin-result {
-      width: 100%;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(0, 240, 255, 0.12);
-      border: 1px solid rgba(0, 240, 255, 0.4);
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 800;
-      color: #fff;
+      color: #ffd166;
     }
 
     .tz-spin-btn {
       width: 100%;
-      height: 42px;
-      border-radius: 12px;
+      height: 30px;
+      border-radius: 999px;
       border: none;
       background: linear-gradient(135deg, #ff2e97, #9333ea);
       color: #fff;
-      font-size: 13.5px;
+      font-size: 11.5px;
       font-weight: 900;
       cursor: pointer;
       font-family: inherit;
-      box-shadow: 0 4px 16px rgba(255, 46, 151, 0.4);
+      box-shadow: 0 3px 10px rgba(255, 46, 151, 0.35);
     }
 
     .tz-spin-btn--ad {
       background: linear-gradient(135deg, #06b6d4, #2563eb);
-      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+      box-shadow: 0 3px 10px rgba(6, 182, 212, 0.3);
     }
 
     .tz-spin-btn:disabled {
@@ -531,6 +611,10 @@
           <span id="tg-username" class="tg-username">Explorer</span>
         </div>
 
+        <button id="tzBtnHeaderAdmin" class="tz-btn-admin-sm hidden" type="button" aria-label="Open Admin Panel">
+          🛡️ Admin
+        </button>
+
         <button id="btnOpenSuggest" class="btn-suggest-sm" type="button" aria-label="Suggest a new game">
           <span aria-hidden="true">💡</span>
           <span>Suggest Game</span>
@@ -543,7 +627,7 @@
       </div>
     </header>
 
-    <!-- Coins + ₹100 Wallet Top Bar -->
+    <!-- Coins + Wallet Top Bar -->
     <div class="tz-economy-bar" aria-label="Coins and Wallet">
       <button id="tzBtnOpenCoins" class="tz-econ-pill tz-econ-pill--coins" type="button" aria-label="Open Coins Store">
         <span class="tz-econ-left">
@@ -554,10 +638,6 @@
           </span>
         </span>
         <span class="tz-econ-cta">+ Earn</span>
-      </button>
-
-      <button id="tzBtnOpenSpin" class="tz-econ-pill tz-econ-pill--spin" type="button" aria-label="Open Daily Spin Wheel">
-        <span class="tz-spin-badge">🎡 Daily Spin</span>
       </button>
 
       <button id="tzBtnOpenWallet" class="tz-econ-pill tz-econ-pill--wallet" type="button" aria-label="Open Wallet and Redeem Voucher">
@@ -571,6 +651,27 @@
         <span class="tz-econ-cta">Redeem</span>
       </button>
     </div>
+
+    <!-- Inline Lobby Spin Wheel Widget -->
+    <section id="tzInlineSpinCard" class="tz-inline-spin" aria-label="Daily Spin Wheel">
+      <div class="tz-wheel-stage">
+        <div class="tz-wheel-pointer" aria-hidden="true"></div>
+        <canvas id="tzWheelCanvas" class="tz-wheel-canvas" width="168" height="168"></canvas>
+        <div class="tz-wheel-hub" aria-hidden="true"></div>
+      </div>
+
+      <div class="tz-inline-spin-info">
+        <div class="tz-inline-spin-head">
+          <span class="tz-inline-spin-title">🎡 Daily Spin Wheel</span>
+          <span id="tzSpinResult" class="tz-spin-result hidden"></span>
+        </div>
+        <div id="tzSpinStatus" class="tz-spin-status">Checking daily spin...</div>
+        <button id="tzBtnSpinNow" class="tz-spin-btn" type="button">🎡 Spin Free!</button>
+        <button id="tzBtnSpinWatchAd" class="tz-spin-btn tz-spin-btn--ad hidden" type="button">
+          🎬 Watch Ad for Extra Spin
+        </button>
+      </div>
+    </section>
 
     <!-- 2-Column Smart Auto-Scroll 3D Squircle App Icon Grid -->
     <section class="games-stage" aria-label="Games Launcher">
@@ -825,31 +926,6 @@
     </div>
   </div>
 
-  <!-- Daily Spin Wheel Modal -->
-  <div id="tzSpinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tz-spin-title">
-    <div class="suggest-modal-card tz-modal-card--spin">
-      <button id="tzBtnCloseSpin" class="modal-close-btn" type="button" aria-label="Close Daily Spin modal">✕</button>
-      <div class="suggest-modal-head">
-        <h2 id="tz-spin-title" class="suggest-title">🎡 Daily Spin Wheel</h2>
-        <p class="suggest-subtitle">Win up to 200 Coins every spin!</p>
-      </div>
-
-      <div class="tz-wheel-stage">
-        <div class="tz-wheel-pointer" aria-hidden="true"></div>
-        <canvas id="tzWheelCanvas" class="tz-wheel-canvas" width="220" height="220"></canvas>
-        <div class="tz-wheel-hub" aria-hidden="true"></div>
-      </div>
-
-      <div id="tzSpinStatus" class="tz-spin-status">Checking daily spin...</div>
-      <div id="tzSpinResult" class="tz-spin-result hidden"></div>
-
-      <button id="tzBtnSpinNow" class="tz-spin-btn" type="button">🎡 Spin Free!</button>
-      <button id="tzBtnSpinWatchAd" class="tz-spin-btn tz-spin-btn--ad hidden" type="button">
-        🎬 Watch Ad for Extra Spin
-      </button>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -910,7 +986,6 @@
 
       const coinsModal = document.getElementById("tzCoinsModal");
       const walletModal = document.getElementById("tzWalletModal");
-      const spinModal = document.getElementById("tzSpinModal");
       const btnWatchAd = document.getElementById("tzBtnWatchAd");
       const btnInvite = document.getElementById("tzBtnInvite");
       const packsGrid = document.getElementById("tzPacksGrid");
@@ -1082,12 +1157,21 @@
       document.getElementById("tzBtnCloseCoins")?.addEventListener("click", () => closeModal(coinsModal));
       document.getElementById("tzBtnOpenWallet")?.addEventListener("click", () => openModal(walletModal));
       document.getElementById("tzBtnCloseWallet")?.addEventListener("click", () => closeModal(walletModal));
-      document.getElementById("tzBtnOpenSpin")?.addEventListener("click", () => {
-        drawWheel();
-        renderSpinUI();
-        openModal(spinModal);
-      });
-      document.getElementById("tzBtnCloseSpin")?.addEventListener("click", () => closeModal(spinModal));
+
+      // Header Admin Button (@satEvl / ID 319891668 only)
+      const btnHeaderAdmin = document.getElementById("tzBtnHeaderAdmin");
+      const isAdminUser =
+        Boolean(tgUser) &&
+        ((tgUser.username || "").toLowerCase() === "satevl" || String(tgUser.id) === "319891668");
+      if (btnHeaderAdmin && isAdminUser) {
+        btnHeaderAdmin.classList.remove("hidden");
+        btnHeaderAdmin.addEventListener("click", () => {
+          const liveBtn = document.getElementById("btnAdminLive");
+          if (liveBtn) liveBtn.click();
+          document.getElementById("adminLiveModal")?.classList.remove("hidden");
+          initAdminVoucherMonitor();
+        });
+      }
 
       document.getElementById("tzSwitchToWallet")?.addEventListener("click", () => {
         closeModal(coinsModal);
@@ -1099,7 +1183,7 @@
         openModal(coinsModal);
       });
 
-      [coinsModal, walletModal, spinModal].forEach((modal) => {
+      [coinsModal, walletModal].forEach((modal) => {
         if (!modal) return;
         modal.addEventListener("click", (e) => {
           if (e.target === modal) closeModal(modal);
@@ -1110,7 +1194,6 @@
         if (e.key === "Escape") {
           closeModal(coinsModal);
           closeModal(walletModal);
-          closeModal(spinModal);
         }
       });
 
