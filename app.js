@@ -74,6 +74,14 @@
       themeColor: "emerald",
       comingSoon: false,
     },
+    {
+      title: "Blitz Chess",
+      badge: "TOURNAMENT",
+      url: "https://blitz-chess.vercel.app/",
+      iconType: "chess",
+      themeColor: "emerald",
+      comingSoon: false,
+    },
   ];
 
   function getBadgeClass(badge) {
@@ -1635,6 +1643,70 @@
     ctx.fillText("8", cx, cy + 1);
   }
 
+  function renderIconChess(ctx, size) {
+    // 4x4 tournament chessboard background
+    const sq = size / 4;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? "#eeeed2" : "#4d7c43";
+        ctx.fillRect(c * sq, r * sq, sq + 0.5, sq + 0.5);
+      }
+    }
+
+    // Subtle dark vignette for foreground contrast
+    const vig = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.12, size * 0.5, size * 0.5, size * 0.72);
+    vig.addColorStop(0, "rgba(15, 23, 42, 0.25)");
+    vig.addColorStop(1, "rgba(15, 23, 42, 0.65)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, size, size);
+
+    // Crisp Staunton King silhouette
+    ctx.save();
+    const cx = size * 0.5;
+    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(cx, size * 0.83, size * 0.26, size * 0.06, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = Math.max(2, size * 0.032);
+    ctx.lineJoin = "round";
+
+    // Cross on crown
+    ctx.beginPath();
+    ctx.moveTo(cx, size * 0.14);
+    ctx.lineTo(cx, size * 0.28);
+    ctx.moveTo(cx - size * 0.07, size * 0.21);
+    ctx.lineTo(cx + size * 0.07, size * 0.21);
+    ctx.stroke();
+
+    // King body & base
+    ctx.beginPath();
+    ctx.moveTo(cx - size * 0.22, size * 0.78);
+    ctx.lineTo(cx + size * 0.22, size * 0.78);
+    ctx.lineTo(cx + size * 0.16, size * 0.62);
+    ctx.quadraticCurveTo(cx + size * 0.27, size * 0.44, cx + size * 0.15, size * 0.34);
+    ctx.quadraticCurveTo(cx, size * 0.28, cx - size * 0.15, size * 0.34);
+    ctx.quadraticCurveTo(cx - size * 0.27, size * 0.44, cx - size * 0.16, size * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Gold blitz lightning accent badge
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.moveTo(size * 0.76, size * 0.14);
+    ctx.lineTo(size * 0.65, size * 0.31);
+    ctx.lineTo(size * 0.73, size * 0.31);
+    ctx.lineTo(size * 0.67, size * 0.46);
+    ctx.lineTo(size * 0.82, size * 0.27);
+    ctx.lineTo(size * 0.74, size * 0.27);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   const ICON_RENDERERS = {
     ludo: renderIconLudo,
     snakes: renderIconSnakes,
@@ -1644,6 +1716,7 @@
     sweet: renderIconSweet,
     watersort: renderIconWaterSort,
     pool: renderIconPool,
+    chess: renderIconChess,
     chest: renderIconChest,
   };
 
@@ -1991,6 +2064,7 @@
     "Sweet Block Blast",
     "Water Sort 3D",
     "8-Ball Pool",
+    "Blitz Chess",
   ];
 
   function initAdminLiveMonitor() {
