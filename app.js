@@ -1644,66 +1644,76 @@
   }
 
   function renderIconChess(ctx, size) {
-    // 4x4 tournament chessboard background
+    // 4x4 obsidian & brushed-gold tournament board backdrop
     const sq = size / 4;
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 4; c++) {
-        ctx.fillStyle = (r + c) % 2 === 0 ? "#eeeed2" : "#4d7c43";
+        ctx.fillStyle = (r + c) % 2 === 0 ? "#1e2436" : "#0b0f1a";
         ctx.fillRect(c * sq, r * sq, sq + 0.5, sq + 0.5);
       }
     }
 
-    // Subtle dark vignette for foreground contrast
-    const vig = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.12, size * 0.5, size * 0.5, size * 0.72);
-    vig.addColorStop(0, "rgba(15, 23, 42, 0.25)");
-    vig.addColorStop(1, "rgba(15, 23, 42, 0.65)");
-    ctx.fillStyle = vig;
+    // Overhead warm gold volumetric spotlight
+    const spot = ctx.createRadialGradient(size * 0.5, size * 0.38, size * 0.05, size * 0.5, size * 0.5, size * 0.68);
+    spot.addColorStop(0, "rgba(253, 224, 71, 0.35)");
+    spot.addColorStop(0.55, "rgba(212, 166, 74, 0.12)");
+    spot.addColorStop(1, "rgba(4, 6, 12, 0.72)");
+    ctx.fillStyle = spot;
     ctx.fillRect(0, 0, size, size);
 
-    // Crisp Staunton King silhouette
-    ctx.save();
     const cx = size * 0.5;
-    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    ctx.save();
+
+    // Grounded contact shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
     ctx.beginPath();
-    ctx.ellipse(cx, size * 0.83, size * 0.26, size * 0.06, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, size * 0.84, size * 0.28, size * 0.065, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = Math.max(2, size * 0.032);
+    // 3D Sculpted Gold-and-Obsidian Knight
+    const bodyGrad = ctx.createLinearGradient(cx - size * 0.22, size * 0.18, cx + size * 0.24, size * 0.82);
+    bodyGrad.addColorStop(0, "#fef08a");
+    bodyGrad.addColorStop(0.32, "#d4a64a");
+    bodyGrad.addColorStop(0.68, "#1e293b");
+    bodyGrad.addColorStop(1, "#090d16");
+
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = Math.max(1.8, size * 0.026);
     ctx.lineJoin = "round";
 
-    // Cross on crown
-    ctx.beginPath();
-    ctx.moveTo(cx, size * 0.14);
-    ctx.lineTo(cx, size * 0.28);
-    ctx.moveTo(cx - size * 0.07, size * 0.21);
-    ctx.lineTo(cx + size * 0.07, size * 0.21);
-    ctx.stroke();
-
-    // King body & base
     ctx.beginPath();
     ctx.moveTo(cx - size * 0.22, size * 0.78);
     ctx.lineTo(cx + size * 0.22, size * 0.78);
-    ctx.lineTo(cx + size * 0.16, size * 0.62);
-    ctx.quadraticCurveTo(cx + size * 0.27, size * 0.44, cx + size * 0.15, size * 0.34);
-    ctx.quadraticCurveTo(cx, size * 0.28, cx - size * 0.15, size * 0.34);
-    ctx.quadraticCurveTo(cx - size * 0.27, size * 0.44, cx - size * 0.16, size * 0.62);
+    ctx.lineTo(cx + size * 0.16, size * 0.6);
+    ctx.quadraticCurveTo(cx + size * 0.26, size * 0.36, cx + size * 0.08, size * 0.22);
+    ctx.lineTo(cx + size * 0.04, size * 0.14);
+    ctx.lineTo(cx - size * 0.06, size * 0.22);
+    ctx.lineTo(cx - size * 0.22, size * 0.34);
+    ctx.quadraticCurveTo(cx - size * 0.25, size * 0.44, cx - size * 0.11, size * 0.46);
+    ctx.lineTo(cx - size * 0.03, size * 0.44);
+    ctx.quadraticCurveTo(cx - size * 0.14, size * 0.58, cx - size * 0.22, size * 0.78);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Gold blitz lightning accent badge
-    ctx.fillStyle = "#f59e0b";
+    // Glowing gold eye & crown jewel
+    ctx.fillStyle = "#fef08a";
     ctx.beginPath();
-    ctx.moveTo(size * 0.76, size * 0.14);
-    ctx.lineTo(size * 0.65, size * 0.31);
-    ctx.lineTo(size * 0.73, size * 0.31);
-    ctx.lineTo(size * 0.67, size * 0.46);
-    ctx.lineTo(size * 0.82, size * 0.27);
-    ctx.lineTo(size * 0.74, size * 0.27);
+    ctx.arc(cx - size * 0.07, size * 0.33, size * 0.028, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Small golden crown above knight
+    ctx.fillStyle = "#f5b942";
+    ctx.beginPath();
+    ctx.moveTo(cx + size * 0.14, size * 0.2);
+    ctx.lineTo(cx + size * 0.18, size * 0.11);
+    ctx.lineTo(cx + size * 0.23, size * 0.17);
+    ctx.lineTo(cx + size * 0.28, size * 0.11);
+    ctx.lineTo(cx + size * 0.3, size * 0.21);
     ctx.closePath();
     ctx.fill();
+
     ctx.restore();
   }
 
