@@ -1589,132 +1589,280 @@
   }
 
   function renderIconPool(ctx, size) {
-    const grad = ctx.createLinearGradient(0, 0, size, size);
-    grad.addColorStop(0, "#0b5e40");
-    grad.addColorStop(1, "#052e20");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
+    drawSquircleBase(ctx, size, 14, 36, (c, x, y, w, h) => {
+      // Rich emerald tournament felt with overhead pool-lamp glow
+      const felt = c.createRadialGradient(size * 0.52, size * 0.44, 8, size * 0.5, size * 0.5, w * 0.72);
+      felt.addColorStop(0, "#199c6b");
+      felt.addColorStop(0.55, "#0d6444");
+      felt.addColorStop(1, "#04291b");
+      c.fillStyle = felt;
+      c.fillRect(x, y, w, h);
 
-    // Subtle felt spotlight
-    const spot = ctx.createRadialGradient(size * 0.5, size * 0.45, 8, size * 0.5, size * 0.5, size * 0.55);
-    spot.addColorStop(0, "rgba(52, 211, 153, 0.35)");
-    spot.addColorStop(1, "rgba(0, 0, 0, 0.35)");
-    ctx.fillStyle = spot;
-    ctx.fillRect(0, 0, size, size);
+      // Angled 3D mahogany rail & gold corner casting along top-left
+      c.save();
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + w * 0.75, y);
+      c.lineTo(x + w * 0.58, y + 30);
+      c.lineTo(x + 30, y + 30);
+      c.lineTo(x + 30, y + h * 0.65);
+      c.lineTo(x, y + h * 0.78);
+      c.closePath();
+      const railGrad = c.createLinearGradient(x, y, x + 48, y + 48);
+      railGrad.addColorStop(0, "#7c2d12");
+      railGrad.addColorStop(0.5, "#451a03");
+      railGrad.addColorStop(1, "#270e02");
+      c.fillStyle = railGrad;
+      c.fill();
 
-    // Cue stick diagonal
-    ctx.save();
-    ctx.strokeStyle = "#f59e0b";
-    ctx.lineWidth = size * 0.045;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(size * 0.16, size * 0.84);
-    ctx.lineTo(size * 0.44, size * 0.56);
-    ctx.stroke();
-    ctx.restore();
+      // Gold corner pocket casting
+      const goldCast = c.createLinearGradient(x, y, x + 36, y + 36);
+      goldCast.addColorStop(0, "#fef08a");
+      goldCast.addColorStop(0.5, "#d4a64a");
+      goldCast.addColorStop(1, "#855e18");
+      c.fillStyle = goldCast;
+      c.beginPath();
+      c.arc(x + 22, y + 22, 16, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#030712";
+      c.beginPath();
+      c.arc(x + 24, y + 24, 11, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
 
-    // 8-ball center
-    const cx = size * 0.54;
-    const cy = size * 0.48;
-    const r = size * 0.25;
-    ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
-    ctx.beginPath();
-    ctx.arc(cx + 4, cy + 6, r, 0, Math.PI * 2);
-    ctx.fill();
+      function draw3DBall(bx, by, r, color, stripe, num) {
+        c.save();
+        // Contact shadow
+        c.fillStyle = "rgba(0, 0, 0, 0.5)";
+        c.beginPath();
+        c.ellipse(bx + r * 0.18, by + r * 0.28, r * 1.02, r * 0.88, 0, 0, Math.PI * 2);
+        c.fill();
 
-    const ballGrad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, 3, cx, cy, r);
-    ballGrad.addColorStop(0, "#52525b");
-    ballGrad.addColorStop(0.4, "#18181b");
-    ballGrad.addColorStop(1, "#09090b");
-    ctx.fillStyle = ballGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
+        // Sphere base
+        c.fillStyle = stripe ? "#f8fafc" : color;
+        c.beginPath();
+        c.arc(bx, by, r, 0, Math.PI * 2);
+        c.fill();
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * 0.46, 0, Math.PI * 2);
-    ctx.fill();
+        if (stripe) {
+          c.save();
+          c.beginPath();
+          c.arc(bx, by, r, 0, Math.PI * 2);
+          c.clip();
+          c.fillStyle = color;
+          c.fillRect(bx - r, by - r * 0.48, r * 2, r * 0.96);
+          c.restore();
+        }
 
-    ctx.fillStyle = "#09090b";
-    ctx.font = `900 ${Math.round(r * 0.72)}px Outfit, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("8", cx, cy + 1);
+        // Number disc
+        c.fillStyle = "#f8fafc";
+        c.beginPath();
+        c.arc(bx, by, r * 0.44, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#09090b";
+        c.font = `900 ${Math.round(r * 0.68)}px Outfit, sans-serif`;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(String(num), bx, by + 1);
+
+        // 3D spherical gloss
+        const hl = c.createRadialGradient(bx - r * 0.35, by - r * 0.35, 1, bx, by, r);
+        hl.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+        hl.addColorStop(0.28, "rgba(255, 255, 255, 0.18)");
+        hl.addColorStop(0.7, "rgba(0, 0, 0, 0)");
+        hl.addColorStop(1, "rgba(0, 0, 0, 0.42)");
+        c.fillStyle = hl;
+        c.beginPath();
+        c.arc(bx, by, r, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      // Secondary solid & striped balls
+      draw3DBall(size * 0.33, size * 0.68, size * 0.115, "#dc2626", false, 3);
+      draw3DBall(size * 0.72, size * 0.36, size * 0.11, "#f59e0b", true, 9);
+
+      // Hero glossy 3D 8-Ball
+      draw3DBall(size * 0.56, size * 0.55, size * 0.21, "#111827", false, 8);
+
+      // Diagonally angled 3D wooden cue stick with chalked tip
+      c.save();
+      c.lineCap = "round";
+      const tx = size * 0.41;
+      const ty = size * 0.41;
+      const bx = size * 0.1;
+      const by = size * 0.12;
+      c.strokeStyle = "rgba(0, 0, 0, 0.48)";
+      c.lineWidth = 10;
+      c.beginPath();
+      c.moveTo(tx + 3, ty + 5);
+      c.lineTo(bx + 3, by + 5);
+      c.stroke();
+
+      const cueG = c.createLinearGradient(tx, ty, bx, by);
+      cueG.addColorStop(0, "#38bdf8");
+      cueG.addColorStop(0.08, "#f8fafc");
+      cueG.addColorStop(0.14, "#fde68a");
+      cueG.addColorStop(0.65, "#d97706");
+      cueG.addColorStop(1, "#451a03");
+      c.strokeStyle = cueG;
+      c.lineWidth = 8.5;
+      c.beginPath();
+      c.moveTo(tx, ty);
+      c.lineTo(bx, by);
+      c.stroke();
+      c.restore();
+    });
   }
 
   function renderIconChess(ctx, size) {
-    // 4x4 obsidian & brushed-gold tournament board backdrop
-    const sq = size / 4;
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
-        ctx.fillStyle = (r + c) % 2 === 0 ? "#1e2436" : "#0b0f1a";
-        ctx.fillRect(c * sq, r * sq, sq + 0.5, sq + 0.5);
+    drawSquircleBase(ctx, size, 14, 36, (c, x, y, w, h) => {
+      // Royal obsidian backdrop with volumetric golden spotlight
+      const bg = c.createRadialGradient(size * 0.5, size * 0.22, 8, size * 0.5, size * 0.5, w * 0.78);
+      bg.addColorStop(0, "#312512");
+      bg.addColorStop(0.45, "#151a28");
+      bg.addColorStop(1, "#05070e");
+      c.fillStyle = bg;
+      c.fillRect(x, y, w, h);
+
+      // Volumetric spotlight beam
+      const beam = c.createLinearGradient(size * 0.5, y, size * 0.5, y + h * 0.85);
+      beam.addColorStop(0, "rgba(253, 224, 71, 0.34)");
+      beam.addColorStop(0.65, "rgba(245, 185, 66, 0.08)");
+      beam.addColorStop(1, "rgba(0, 0, 0, 0)");
+      c.fillStyle = beam;
+      c.beginPath();
+      c.moveTo(size * 0.35, y);
+      c.lineTo(size * 0.65, y);
+      c.lineTo(size * 0.92, y + h * 0.86);
+      c.lineTo(size * 0.08, y + h * 0.86);
+      c.closePath();
+      c.fill();
+
+      // 3D Perspective Walnut-and-Ivory Chessboard Stage
+      c.save();
+      const topY = size * 0.6;
+      const botY = size * 0.88;
+      const topW = size * 0.56;
+      const botW = size * 0.82;
+      // Gold board bevel base
+      c.fillStyle = "#855e18";
+      c.beginPath();
+      c.moveTo(size * 0.5 - topW * 0.5 - 4, topY - 2);
+      c.lineTo(size * 0.5 + topW * 0.5 + 4, topY - 2);
+      c.lineTo(size * 0.5 + botW * 0.5 + 5, botY + 8);
+      c.lineTo(size * 0.5 - botW * 0.5 - 5, botY + 8);
+      c.closePath();
+      c.fill();
+
+      for (let r = 0; r < 3; r++) {
+        const t0 = r / 3;
+        const t1 = (r + 1) / 3;
+        const y0 = topY + (botY - topY) * t0;
+        const y1 = topY + (botY - topY) * t1;
+        const w0 = topW + (botW - topW) * t0;
+        const w1 = topW + (botW - topW) * t1;
+        for (let col = 0; col < 4; col++) {
+          const f0 = col / 4;
+          const f1 = (col + 1) / 4;
+          const x00 = size * 0.5 - w0 * 0.5 + w0 * f0;
+          const x01 = size * 0.5 - w0 * 0.5 + w0 * f1;
+          const x10 = size * 0.5 - w1 * 0.5 + w1 * f0;
+          const x11 = size * 0.5 - w1 * 0.5 + w1 * f1;
+          c.fillStyle = (r + col) % 2 === 0 ? "#f3eedc" : "#5c3a21";
+          c.beginPath();
+          c.moveTo(x00, y0);
+          c.lineTo(x01, y0);
+          c.lineTo(x11, y1);
+          c.lineTo(x10, y1);
+          c.closePath();
+          c.fill();
+        }
       }
-    }
+      c.restore();
 
-    // Overhead warm gold volumetric spotlight
-    const spot = ctx.createRadialGradient(size * 0.5, size * 0.38, size * 0.05, size * 0.5, size * 0.5, size * 0.68);
-    spot.addColorStop(0, "rgba(253, 224, 71, 0.35)");
-    spot.addColorStop(0.55, "rgba(212, 166, 74, 0.12)");
-    spot.addColorStop(1, "rgba(4, 6, 12, 0.72)");
-    ctx.fillStyle = spot;
-    ctx.fillRect(0, 0, size, size);
+      // Glowing Royal Crown Emblem at top
+      c.save();
+      const crY = size * 0.22;
+      c.fillStyle = "#fcd34d";
+      c.shadowColor = "rgba(251, 191, 36, 0.75)";
+      c.shadowBlur = 10;
+      c.beginPath();
+      c.moveTo(size * 0.42, crY + 8);
+      c.lineTo(size * 0.4, crY - 4);
+      c.lineTo(size * 0.46, crY + 2);
+      c.lineTo(size * 0.5, crY - 8);
+      c.lineTo(size * 0.54, crY + 2);
+      c.lineTo(size * 0.6, crY - 4);
+      c.lineTo(size * 0.58, crY + 8);
+      c.closePath();
+      c.fill();
+      c.restore();
 
-    const cx = size * 0.5;
-    ctx.save();
+      // Sculpted 3D Metallic Gold Knight (left)
+      c.save();
+      const kx = size * 0.37;
+      const ky = size * 0.72;
+      c.fillStyle = "rgba(0,0,0,0.55)";
+      c.beginPath();
+      c.ellipse(kx, ky + 3, 20, 6, 0, 0, Math.PI * 2);
+      c.fill();
+      const kGrad = c.createLinearGradient(kx - 16, ky - 58, kx + 18, ky);
+      kGrad.addColorStop(0, "#fef9c3");
+      kGrad.addColorStop(0.45, "#f59e0b");
+      kGrad.addColorStop(1, "#78350f");
+      c.fillStyle = kGrad;
+      c.strokeStyle = "#fef08a";
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(kx - 16, ky);
+      c.lineTo(kx + 16, ky);
+      c.lineTo(kx + 12, ky - 18);
+      c.quadraticCurveTo(kx + 20, ky - 40, kx + 4, ky - 52);
+      c.lineTo(kx - 2, ky - 58);
+      c.lineTo(kx - 18, ky - 42);
+      c.quadraticCurveTo(kx - 20, ky - 32, kx - 8, ky - 30);
+      c.quadraticCurveTo(kx - 12, ky - 14, kx - 16, ky);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.restore();
 
-    // Grounded contact shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
-    ctx.beginPath();
-    ctx.ellipse(cx, size * 0.84, size * 0.28, size * 0.065, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 3D Sculpted Gold-and-Obsidian Knight
-    const bodyGrad = ctx.createLinearGradient(cx - size * 0.22, size * 0.18, cx + size * 0.24, size * 0.82);
-    bodyGrad.addColorStop(0, "#fef08a");
-    bodyGrad.addColorStop(0.32, "#d4a64a");
-    bodyGrad.addColorStop(0.68, "#1e293b");
-    bodyGrad.addColorStop(1, "#090d16");
-
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = "#fde68a";
-    ctx.lineWidth = Math.max(1.8, size * 0.026);
-    ctx.lineJoin = "round";
-
-    ctx.beginPath();
-    ctx.moveTo(cx - size * 0.22, size * 0.78);
-    ctx.lineTo(cx + size * 0.22, size * 0.78);
-    ctx.lineTo(cx + size * 0.16, size * 0.6);
-    ctx.quadraticCurveTo(cx + size * 0.26, size * 0.36, cx + size * 0.08, size * 0.22);
-    ctx.lineTo(cx + size * 0.04, size * 0.14);
-    ctx.lineTo(cx - size * 0.06, size * 0.22);
-    ctx.lineTo(cx - size * 0.22, size * 0.34);
-    ctx.quadraticCurveTo(cx - size * 0.25, size * 0.44, cx - size * 0.11, size * 0.46);
-    ctx.lineTo(cx - size * 0.03, size * 0.44);
-    ctx.quadraticCurveTo(cx - size * 0.14, size * 0.58, cx - size * 0.22, size * 0.78);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Glowing gold eye & crown jewel
-    ctx.fillStyle = "#fef08a";
-    ctx.beginPath();
-    ctx.arc(cx - size * 0.07, size * 0.33, size * 0.028, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Small golden crown above knight
-    ctx.fillStyle = "#f5b942";
-    ctx.beginPath();
-    ctx.moveTo(cx + size * 0.14, size * 0.2);
-    ctx.lineTo(cx + size * 0.18, size * 0.11);
-    ctx.lineTo(cx + size * 0.23, size * 0.17);
-    ctx.lineTo(cx + size * 0.28, size * 0.11);
-    ctx.lineTo(cx + size * 0.3, size * 0.21);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
+      // Sculpted 3D Obsidian King (right)
+      c.save();
+      const gx = size * 0.63;
+      const gy = size * 0.74;
+      c.fillStyle = "rgba(0,0,0,0.6)";
+      c.beginPath();
+      c.ellipse(gx, gy + 3, 22, 6.5, 0, 0, Math.PI * 2);
+      c.fill();
+      const gGrad = c.createLinearGradient(gx - 18, gy - 68, gx + 18, gy);
+      gGrad.addColorStop(0, "#475569");
+      gGrad.addColorStop(0.45, "#1e293b");
+      gGrad.addColorStop(1, "#020617");
+      c.fillStyle = gGrad;
+      c.strokeStyle = "#fcd34d";
+      c.lineWidth = 1.8;
+      // Cross
+      c.beginPath();
+      c.moveTo(gx, gy - 72);
+      c.lineTo(gx, gy - 58);
+      c.moveTo(gx - 6, gy - 66);
+      c.lineTo(gx + 6, gy - 66);
+      c.stroke();
+      // King body
+      c.beginPath();
+      c.moveTo(gx - 17, gy);
+      c.lineTo(gx + 17, gy);
+      c.lineTo(gx + 12, gy - 20);
+      c.quadraticCurveTo(gx + 22, gy - 44, gx + 10, gy - 54);
+      c.quadraticCurveTo(gx, gy - 60, gx - 10, gy - 54);
+      c.quadraticCurveTo(gx - 22, gy - 44, gx - 12, gy - 20);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.restore();
+    });
   }
 
   const ICON_RENDERERS = {
