@@ -66,6 +66,14 @@
       themeColor: "sanctuary",
       comingSoon: false,
     },
+    {
+      title: "8-Ball Pool",
+      badge: "TOURNAMENT",
+      url: "https://8-ball-pool-sathish61988.vercel.app/",
+      iconType: "pool",
+      themeColor: "emerald",
+      comingSoon: false,
+    },
   ];
 
   function getBadgeClass(badge) {
@@ -1572,6 +1580,61 @@
     });
   }
 
+  function renderIconPool(ctx, size) {
+    const grad = ctx.createLinearGradient(0, 0, size, size);
+    grad.addColorStop(0, "#0b5e40");
+    grad.addColorStop(1, "#052e20");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle felt spotlight
+    const spot = ctx.createRadialGradient(size * 0.5, size * 0.45, 8, size * 0.5, size * 0.5, size * 0.55);
+    spot.addColorStop(0, "rgba(52, 211, 153, 0.35)");
+    spot.addColorStop(1, "rgba(0, 0, 0, 0.35)");
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, size, size);
+
+    // Cue stick diagonal
+    ctx.save();
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = size * 0.045;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(size * 0.16, size * 0.84);
+    ctx.lineTo(size * 0.44, size * 0.56);
+    ctx.stroke();
+    ctx.restore();
+
+    // 8-ball center
+    const cx = size * 0.54;
+    const cy = size * 0.48;
+    const r = size * 0.25;
+    ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+    ctx.beginPath();
+    ctx.arc(cx + 4, cy + 6, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    const ballGrad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, 3, cx, cy, r);
+    ballGrad.addColorStop(0, "#52525b");
+    ballGrad.addColorStop(0.4, "#18181b");
+    ballGrad.addColorStop(1, "#09090b");
+    ctx.fillStyle = ballGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.46, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#09090b";
+    ctx.font = `900 ${Math.round(r * 0.72)}px Outfit, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("8", cx, cy + 1);
+  }
+
   const ICON_RENDERERS = {
     ludo: renderIconLudo,
     snakes: renderIconSnakes,
@@ -1580,6 +1643,7 @@
     carrom: renderIconCarrom,
     sweet: renderIconSweet,
     watersort: renderIconWaterSort,
+    pool: renderIconPool,
     chest: renderIconChest,
   };
 
@@ -1926,6 +1990,7 @@
     "Carrom Disc Pool",
     "Sweet Block Blast",
     "Water Sort 3D",
+    "8-Ball Pool",
   ];
 
   function initAdminLiveMonitor() {
