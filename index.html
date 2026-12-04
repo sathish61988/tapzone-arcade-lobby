@@ -1999,14 +1999,16 @@
         "Water Sort 3D": "https://water-sort-3d.vercel.app"
       };
 
-      function withUidParam(rawUrl) {
+      function withLaunchParams(rawUrl) {
+        const lobbyUrl = window.location.href.split("#")[0];
         try {
           const u = new URL(rawUrl);
           u.searchParams.set("uid", userId);
+          u.searchParams.set("lobby", lobbyUrl);
           return u.toString();
         } catch (_) {
           const sep = rawUrl.includes("?") ? "&" : "?";
-          return rawUrl + sep + "uid=" + encodeURIComponent(userId);
+          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + "&lobby=" + encodeURIComponent(lobbyUrl);
         }
       }
 
@@ -2025,7 +2027,7 @@
             e.stopPropagation();
             e.stopImmediatePropagation();
 
-            const targetUrl = withUidParam(baseUrl);
+            const targetUrl = withLaunchParams(baseUrl);
             try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch (_) {}
             if (typeof tg?.openTelegramLink === "function" && targetUrl.startsWith("https://t.me/")) {
               try {
