@@ -12,7 +12,7 @@
   const GAMES = [
     {
       title: "Ludo Express",
-      badge: "LIVE",
+      badge: "TOURNAMENT",
       url: "https://t.me/TapZoneArcadeBot/ludoexpress",
       iconType: "ludo",
       themeColor: "gold",
