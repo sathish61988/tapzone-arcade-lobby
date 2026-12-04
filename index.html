@@ -347,7 +347,7 @@
           <span class="tz-econ-icon" aria-hidden="true">💳</span>
           <span class="tz-econ-meta">
             <span class="tz-econ-label">Wallet</span>
-            <span id="tzWalletBalance" class="tz-econ-value">₹100</span>
+            <span id="tzWalletBalance" class="tz-econ-value">₹0.00</span>
           </span>
         </span>
         <span class="tz-econ-cta">Redeem</span>
@@ -514,7 +514,7 @@
       <button id="tzBtnCloseCoins" class="modal-close-btn" type="button" aria-label="Close Coins modal">✕</button>
       <div class="suggest-modal-head">
         <h2 id="tz-coins-title" class="suggest-title">🪙 TapZone Coins</h2>
-        <p class="suggest-subtitle">Earn free coins or convert from your ₹100 Wallet</p>
+        <p class="suggest-subtitle">Earn free coins or convert from your Wallet</p>
       </div>
 
       <div class="tz-balance-banner">
@@ -534,7 +534,7 @@
         </button>
       </div>
 
-      <span class="tz-section-title">Wallet-to-Coins Packs (Wallet: <span id="tzCoinsModalWallet">₹100</span>)</span>
+      <span class="tz-section-title">Wallet-to-Coins Packs (Wallet: <span id="tzCoinsModalWallet">₹0.00</span>)</span>
       <div id="tzPacksGrid" class="tz-packs-grid">
         <button type="button" class="tz-pack-btn" data-rupees="5" data-coins="1200">
           <span class="tz-pack-coins">🪙 1,200 Coins</span>
@@ -560,12 +560,12 @@
       <button id="tzBtnCloseWallet" class="modal-close-btn" type="button" aria-label="Close Wallet modal">✕</button>
       <div class="suggest-modal-head">
         <h2 id="tz-wallet-title" class="suggest-title">🎟️ ₹100 Voucher Redeem</h2>
-        <p class="suggest-subtitle">Redeem your ₹100 bonus or use it for Coin packs</p>
+        <p class="suggest-subtitle">Redeem a ₹100 voucher when your Wallet reaches ₹100</p>
       </div>
 
       <div class="tz-balance-banner tz-balance-banner--wallet">
         <span class="suggest-section-label">Wallet Balance</span>
-        <strong id="tzModalWalletValue">₹100</strong>
+        <strong id="tzModalWalletValue">₹0.00</strong>
       </div>
 
       <div class="tz-section-title">Select Voucher Brand</div>
@@ -624,7 +624,7 @@
       const incomingRef = refMatch && refMatch[1] !== userId ? refMatch[1] : null;
 
       let coins = 100;
-      let wallet = 100;
+      let wallet = 0;
       let referredBy = incomingRef;
       let matchesPlayed = 0;
       let referralRewarded = false;
@@ -664,18 +664,20 @@
 
       function renderBalances() {
         const formattedCoins = coins.toLocaleString("en-IN");
+        const formattedWallet = "₹" + Number(wallet).toFixed(2);
         if (elCoinsTop) elCoinsTop.textContent = formattedCoins;
-        if (elWalletTop) elWalletTop.textContent = "₹" + wallet;
+        if (elWalletTop) elWalletTop.textContent = formattedWallet;
         if (elCoinsModalVal) elCoinsModalVal.textContent = formattedCoins + " 🪙";
-        if (elCoinsModalWallet) elCoinsModalWallet.textContent = "₹" + wallet;
-        if (elWalletModalVal) elWalletModalVal.textContent = "₹" + wallet;
+        if (elCoinsModalWallet) elCoinsModalWallet.textContent = formattedWallet;
+        if (elWalletModalVal) elWalletModalVal.textContent = formattedWallet;
 
         if (redeemSubmit) {
           redeemSubmit.disabled = wallet < 100;
+          const needed = Math.max(0, 100 - wallet);
           redeemSubmit.textContent =
             wallet >= 100
               ? "🎁 Redeem ₹100 Voucher"
-              : "Need ₹" + (100 - wallet) + " more to Redeem ₹100";
+              : "Need ₹" + needed.toFixed(2) + " more to Redeem ₹100";
         }
       }
 
@@ -725,7 +727,7 @@
             if (!data) {
               const initialData = {
                 coins: 100,
-                wallet: 100,
+                wallet: 0,
                 referredBy: incomingRef || null,
                 matchesPlayed: 0,
                 referralRewarded: false
@@ -741,7 +743,7 @@
               if (typeof data.coins === "number") coins = Math.max(0, Math.floor(data.coins));
               else patch.coins = coins;
 
-              if (typeof data.wallet === "number") wallet = Math.max(0, Math.floor(data.wallet));
+              if (typeof data.wallet === "number") wallet = Math.max(0, Number(data.wallet));
               else patch.wallet = wallet;
 
               if (data.referredBy !== undefined) referredBy = data.referredBy;
