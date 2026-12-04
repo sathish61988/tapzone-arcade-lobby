@@ -2477,8 +2477,164 @@
     });
   }
 
+  function initSocialAndLeaderboard() {
+    const inviteInput = document.getElementById("tzInviteLinkInput");
+    const btnCopy = document.getElementById("tzBtnCopyInvite");
+    const btnShare = document.getElementById("tzBtnShareInvite");
+    const elFriendsJoined = document.getElementById("tzFriendsJoinedVal");
+    const elTotalEarned = document.getElementById("tzReferralEarnedVal");
+    const lbList = document.getElementById("tzLeaderboardList");
+    const myRankEl = document.getElementById("tzLeaderboardMyRank");
+    const myRankName = document.getElementById("tzMyRankName");
+    const myRankWallet = document.getElementById("tzMyRankWallet");
+    const myRankCoins = document.getElementById("tzMyRankCoins");
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    let currentUid = tgUser && tgUser.id ? String(tgUser.id) : "guest_browser";
+    let currentName =
+      (tgUser && (tgUser.username || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim())) ||
+      "Explorer";
+    let currentCoins = 100;
+    let currentWallet = 0;
+
+    function getInviteUrl() {
+      return `https://t.me/TapZoneArcadeBot/arcade?startapp=ref_${encodeURIComponent(currentUid)}`;
+    }
+
+    if (inviteInput) {
+      inviteInput.value = getInviteUrl();
+    }
+
+    btnCopy?.addEventListener("click", async () => {
+      const link = getInviteUrl();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(link);
+        } else if (inviteInput) {
+          inviteInput.select();
+          document.execCommand("copy");
+        }
+      } catch (_) {}
+      try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
+      showToast("✅ Copied!");
+    });
+
+    btnShare?.addEventListener("click", () => {
+      const inviteUrl = getInviteUrl();
+      const text = "🎮 Play 3D Pool, Chess, Ludo & win ₹100 Vouchers on TapZone Arcade! Join with my link:";
+      const shareLink = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(text)}`;
+      try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch (_) {}
+      if (tg && typeof tg.openTelegramLink === "function") {
+        try {
+          tg.openTelegramLink(shareLink);
+          return;
+        } catch (_) {}
+      }
+      window.open(shareLink, "_blank", "noopener");
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDisplayName(id, entry) {
+      const raw = entry && (entry.displayName || entry.username || entry.name);
+      if (raw && String(raw).trim() && String(raw).trim() !== "Explorer") {
+        return String(raw).trim().slice(0, 22);
+      }
+      const tail = String(id || "0000").slice(-4);
+      return `Player #${tail}`;
+    }
+
+    async function refreshLeaderboard() {
+      if (!lbList) return;
+      try {
+        const res = await fetch("https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users.json");
+        if (!res.ok) throw new Error("Fetch failed");
+        const raw = (await res.json()) || {};
+        const rows = [];
+        for (const [id, entry] of Object.entries(raw)) {
+          if (!entry || typeof entry !== "object") continue;
+          const w = Number(entry.wallet !== undefined ? entry.wallet : entry.walletBalance || 0) || 0;
+          const c = Math.max(0, Math.floor(Number(entry.coins || 0)));
+          rows.push({
+            id,
+            name: formatDisplayName(id, entry),
+            wallet: w,
+            coins: c,
+          });
+        }
+        rows.sort((a, b) => {
+          if (b.wallet !== a.wallet) return b.wallet - a.wallet;
+          return b.coins - a.coins;
+        });
+
+        const top10 = rows.slice(0, 10);
+        if (top10.length === 0) {
+          lbList.innerHTML = '<div class="tz-lb-loading">No winners yet. Be the first!</div>';
+        } else {
+          const medals = ["🥇", "🥈", "🥉"];
+          lbList.innerHTML = top10
+            .map((r, idx) => {
+              const rankStr = idx < 3 ? medals[idx] : `#${idx + 1}`;
+              const isMe = r.id === currentUid ? " is-me" : "";
+              return `<div class="tz-lb-row${isMe}">
+                <span class="tz-lb-rank">${rankStr}</span>
+                <span class="tz-lb-name">${escapeHtml(r.name)}</span>
+                <span class="tz-lb-scores">
+                  <span class="tz-lb-wallet">₹${r.wallet.toFixed(2)}</span>
+                  <span class="tz-lb-coins">${r.coins.toLocaleString("en-IN")} 🪙</span>
+                </span>
+              </div>`;
+            })
+            .join("");
+        }
+
+        const myIdx = rows.findIndex((r) => r.id === currentUid);
+        if (myRankEl) {
+          const rankLabel = myIdx >= 0 ? `#${myIdx + 1}` : "Unranked";
+          const rankSpan = myRankEl.querySelector(".tz-lb-rank");
+          if (rankSpan) rankSpan.textContent = `You (${rankLabel})`;
+        }
+        if (myRankName) myRankName.textContent = currentName;
+        if (myRankWallet) myRankWallet.textContent = `₹${Number(currentWallet).toFixed(2)}`;
+        if (myRankCoins) myRankCoins.textContent = `${Math.floor(currentCoins).toLocaleString("en-IN")} 🪙`;
+      } catch (_) {
+        if (lbList && lbList.children.length === 0) {
+          lbList.innerHTML = '<div class="tz-lb-loading">Unable to load rankings right now.</div>';
+        }
+      }
+    }
+
+    window.TapZoneLobbySocial = {
+      updateStats({ userId, username, coins, wallet, referralsCount }) {
+        if (userId) currentUid = userId;
+        if (username) currentName = username;
+        if (typeof coins === "number") currentCoins = coins;
+        if (typeof wallet === "number") currentWallet = wallet;
+        if (inviteInput) inviteInput.value = getInviteUrl();
+
+        const count = Math.max(0, Math.floor(Number(referralsCount || 0)));
+        if (elFriendsJoined) elFriendsJoined.textContent = String(count);
+        if (elTotalEarned) elTotalEarned.textContent = `${(count * 250).toLocaleString("en-IN")} 🪙`;
+        if (myRankName) myRankName.textContent = currentName;
+        if (myRankWallet) myRankWallet.textContent = `₹${Number(currentWallet).toFixed(2)}`;
+        if (myRankCoins) myRankCoins.textContent = `${Math.floor(currentCoins).toLocaleString("en-IN")} 🪙`;
+      },
+    };
+
+    refreshLeaderboard();
+    setInterval(refreshLeaderboard, 30000);
+  }
+
   initProfile();
   renderGames();
   initSuggestionBox();
   initAdminLiveMonitor();
+  initSocialAndLeaderboard();
 })();

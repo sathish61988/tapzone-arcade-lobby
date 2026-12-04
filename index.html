@@ -879,6 +879,61 @@
     <!-- 2-Column Smart Auto-Scroll 3D Squircle App Icon Grid -->
     <section class="games-stage" aria-label="Games Launcher">
       <div id="games-list" class="games-grid"></div>
+
+      <!-- 🎁 Invite & Earn (+250 Coins) Frosted-Glass Card -->
+      <section id="tzInviteSection" class="tz-glass-card tz-invite-card" aria-label="Invite and Earn">
+        <div class="tz-glass-head">
+          <div>
+            <h2 class="tz-glass-title">🎁 Invite &amp; Earn <span class="tz-gold-accent">(+250 Coins)</span></h2>
+            <p class="tz-glass-sub">Invite friends to TapZone Arcade</p>
+          </div>
+          <span class="tz-rule-badge">Friend plays 2 matches → You get +250 Coins!</span>
+        </div>
+
+        <div class="tz-invite-stats">
+          <div class="tz-stat-chip">
+            <span class="tz-stat-lbl">Friends Joined</span>
+            <span id="tzFriendsJoinedVal" class="tz-stat-val">0</span>
+          </div>
+          <div class="tz-stat-chip">
+            <span class="tz-stat-lbl">Total Earned</span>
+            <span id="tzReferralEarnedVal" class="tz-stat-val tz-gold-accent">0 🪙</span>
+          </div>
+        </div>
+
+        <div class="tz-invite-link-row">
+          <input id="tzInviteLinkInput" class="tz-invite-input" type="text" readonly aria-label="Your Personal Invite Link" />
+          <button id="tzBtnCopyInvite" class="tz-copy-btn" type="button">📋 Copy Link</button>
+        </div>
+
+        <button id="tzBtnShareInvite" class="tz-share-tg-btn" type="button">
+          📤 Share on Telegram
+        </button>
+      </section>
+
+      <!-- 🏆 Top Winners Leaderboard -->
+      <section id="tzLeaderboardSection" class="tz-glass-card tz-leaderboard-card" aria-label="Top Winners Leaderboard">
+        <div class="tz-glass-head">
+          <div>
+            <h2 class="tz-glass-title">🏆 Top Winners Leaderboard</h2>
+            <p class="tz-glass-sub">Live TapZone Arcade Rankings</p>
+          </div>
+          <span class="tz-live-pill">LIVE</span>
+        </div>
+
+        <div id="tzLeaderboardList" class="tz-lb-list">
+          <div class="tz-lb-loading">Loading rankings...</div>
+        </div>
+
+        <div id="tzLeaderboardMyRank" class="tz-lb-my-rank">
+          <span class="tz-lb-rank">Your Rank</span>
+          <span class="tz-lb-name" id="tzMyRankName">Explorer</span>
+          <span class="tz-lb-scores">
+            <span class="tz-lb-wallet" id="tzMyRankWallet">₹0.00</span>
+            <span class="tz-lb-coins" id="tzMyRankCoins">100 🪙</span>
+          </span>
+        </div>
+      </section>
     </section>
 
     <!-- Slim Footer -->
@@ -1167,14 +1222,19 @@
         "Explorer";
 
       const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
-      const refMatch = typeof startParam === "string" ? startParam.match(/^ref_([A-Za-z0-9_-]+)$/) : null;
-      const incomingRef = refMatch && refMatch[1] !== userId ? refMatch[1] : null;
+      const queryRef = new URLSearchParams(window.location.search).get("ref") || "";
+      const rawRef = startParam
+        ? (startParam.startsWith("ref_") ? startParam.slice(4) : startParam)
+        : queryRef.trim();
+      const validRef = /^[A-Za-z0-9_-]{2,64}$/.test(rawRef) && rawRef !== userId ? rawRef : null;
+      const incomingRef = validRef;
 
       let coins = 100;
       let wallet = 0;
-      let referredBy = incomingRef;
+      let referredBy = null;
       let matchesPlayed = 0;
       let referralRewarded = false;
+      let referralsCount = 0;
       let lastFreeSpin = "";
       let adSpinDate = "";
       let adSpinsUsed = 0;
@@ -1305,9 +1365,11 @@
               const initialData = {
                 coins: 100,
                 wallet: 0,
+                displayName: username,
                 referredBy: incomingRef || null,
                 matchesPlayed: 0,
                 referralRewarded: false,
+                referralsCount: 0,
                 lastFreeSpin: "",
                 adSpinDate: "",
                 adSpinsUsed: 0,
@@ -1319,6 +1381,7 @@
               referredBy = initialData.referredBy;
               matchesPlayed = initialData.matchesPlayed;
               referralRewarded = initialData.referralRewarded;
+              referralsCount = initialData.referralsCount;
               lastFreeSpin = initialData.lastFreeSpin;
               adSpinDate = initialData.adSpinDate;
               adSpinsUsed = initialData.adSpinsUsed;
@@ -1331,17 +1394,27 @@
               if (typeof data.wallet === "number") wallet = Math.max(0, Number(data.wallet));
               else patch.wallet = wallet;
 
-              if (data.referredBy !== undefined) referredBy = data.referredBy;
-              else if (incomingRef) {
-                referredBy = incomingRef;
-                patch.referredBy = incomingRef;
+              if (!data.displayName && username && username !== "Explorer") {
+                patch.displayName = username;
               }
 
-              if (typeof data.matchesPlayed === "number") matchesPlayed = Math.max(0, Math.floor(data.matchesPlayed));
-              else patch.matchesPlayed = 0;
+              const existingMatches = typeof data.matchesPlayed === "number" ? Math.max(0, Math.floor(data.matchesPlayed)) : 0;
+              matchesPlayed = existingMatches;
+              if (typeof data.matchesPlayed !== "number") patch.matchesPlayed = 0;
+
+              // Anti-fraud: only save referredBy if no existing referredBy AND matchesPlayed === 0
+              if (data.referredBy) {
+                referredBy = data.referredBy;
+              } else if (incomingRef && existingMatches === 0) {
+                referredBy = incomingRef;
+                patch.referredBy = incomingRef;
+                patch.referralRewarded = false;
+              }
 
               if (typeof data.referralRewarded === "boolean") referralRewarded = data.referralRewarded;
               else patch.referralRewarded = false;
+
+              if (typeof data.referralsCount === "number") referralsCount = Math.max(0, Math.floor(data.referralsCount));
 
               if (typeof data.lastFreeSpin === "string") lastFreeSpin = data.lastFreeSpin;
               if (typeof data.adSpinDate === "string") adSpinDate = data.adSpinDate;
@@ -1351,9 +1424,25 @@
               if (Object.keys(patch).length > 0) {
                 userRef.update(patch).catch(() => {});
               }
+
+              // Safe referral reward check on lobby load
+              if (referredBy && referredBy !== userId && referralRewarded !== true && matchesPlayed >= 2) {
+                userRef.child("referralRewarded").transaction((flag) => {
+                  if (flag === true) return;
+                  return true;
+                }).then((res) => {
+                  if (res && res.committed) {
+                    db.ref("users/" + referredBy + "/coins").transaction((c) => (typeof c === "number" ? c : 0) + 250).catch(() => {});
+                    db.ref("users/" + referredBy + "/referralsCount").transaction((n) => (typeof n === "number" ? n : 0) + 1).catch(() => {});
+                  }
+                }).catch(() => {});
+              }
             }
             renderBalances();
             renderSpinUI();
+            if (window.TapZoneLobbySocial && typeof window.TapZoneLobbySocial.updateStats === "function") {
+              window.TapZoneLobbySocial.updateStats({ userId, username, coins, wallet, referralsCount });
+            }
           });
         } catch (_) {
           renderBalances();
@@ -1380,7 +1469,17 @@
         el.classList.add("hidden");
       }
 
-      document.getElementById("tzBtnOpenCoins")?.addEventListener("click", () => openModal(coinsModal));
+      document.getElementById("tzBtnOpenCoins")?.addEventListener("click", () => {
+        const inviteSec = document.getElementById("tzInviteSection");
+        if (inviteSec) {
+          inviteSec.scrollIntoView({ behavior: "smooth", block: "center" });
+          inviteSec.classList.remove("tz-card-highlight");
+          void inviteSec.offsetWidth;
+          inviteSec.classList.add("tz-card-highlight");
+        } else {
+          openModal(coinsModal);
+        }
+      });
       document.getElementById("tzBtnCloseCoins")?.addEventListener("click", () => closeModal(coinsModal));
       document.getElementById("tzBtnOpenWallet")?.addEventListener("click", () => openModal(walletModal));
       document.getElementById("tzBtnCloseWallet")?.addEventListener("click", () => closeModal(walletModal));

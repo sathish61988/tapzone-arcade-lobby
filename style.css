@@ -1034,3 +1034,227 @@ body {
     animation: none;
   }
 }
+
+/* ==================== Invite & Earn + Top Winners Leaderboard ==================== */
+.tz-glass-card {
+  margin-top: 12px;
+  padding: 14px 13px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(16, 22, 38, 0.86), rgba(7, 10, 18, 0.94));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(245, 185, 66, 0.36);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tz-card-highlight {
+  animation: tzGoldPulse 1.3s ease-out;
+}
+
+@keyframes tzGoldPulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.85); border-color: #fde047; }
+  50% { box-shadow: 0 0 24px 4px rgba(245, 185, 66, 0.45); border-color: #fbbf24; }
+  100% { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); border-color: rgba(245, 185, 66, 0.36); }
+}
+
+.tz-glass-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tz-glass-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.tz-glass-sub {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.tz-gold-accent {
+  color: #fcd34d;
+}
+
+.tz-rule-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(245, 185, 66, 0.16);
+  border: 1px solid rgba(245, 185, 66, 0.45);
+  color: #fde68a;
+}
+
+.tz-invite-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tz-stat-chip {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(8, 12, 24, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tz-stat-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tz-stat-val {
+  font-size: 15px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.tz-invite-link-row {
+  display: flex;
+  gap: 6px;
+}
+
+.tz-invite-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 185, 66, 0.35);
+  background: rgba(6, 9, 18, 0.88);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tz-copy-btn {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 185, 66, 0.55);
+  background: rgba(245, 185, 66, 0.18);
+  color: #fde68a;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tz-copy-btn:active,
+.tz-share-tg-btn:active {
+  transform: scale(0.97);
+}
+
+.tz-share-tg-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+  color: #090d16;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tz-live-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #34d399;
+}
+
+.tz-lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tz-lb-loading {
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: center;
+  padding: 10px 0;
+}
+
+.tz-lb-row,
+.tz-lb-my-rank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(10, 14, 26, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 12px;
+}
+
+.tz-lb-row.is-me {
+  border-color: rgba(0, 240, 255, 0.55);
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.tz-lb-my-rank {
+  border-color: rgba(245, 185, 66, 0.55);
+  background: linear-gradient(135deg, rgba(245, 185, 66, 0.14), rgba(10, 14, 26, 0.88));
+}
+
+.tz-lb-rank {
+  min-width: 34px;
+  font-weight: 900;
+  color: #fcd34d;
+  flex-shrink: 0;
+}
+
+.tz-lb-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tz-lb-scores {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.tz-lb-wallet {
+  font-weight: 900;
+  color: #34d399;
+}
+
+.tz-lb-coins {
+  font-weight: 800;
+  color: #fde68a;
+  font-size: 11px;
+}
