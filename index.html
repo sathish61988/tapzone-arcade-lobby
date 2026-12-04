@@ -6,7 +6,291 @@
   <meta name="theme-color" content="#070a14" />
   <title>TapZone Arcade</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Monetag Rewarded Ad SDK (Zone 12401858) - triggered ONLY on Watch Ad click -->
+  <script src="https://libtl.com/sdk.js" data-zone="12401858" data-sdk="show_12401858" async></script>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Economy Top Bar (Coins + ₹100 Wallet) */
+    .tz-economy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 2px max(12px, var(--safe-right)) 6px max(12px, var(--safe-left));
+    }
+
+    .tz-econ-pill {
+      flex: 1 1 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text-primary);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .tz-econ-pill:active {
+      transform: scale(0.96);
+    }
+
+    .tz-econ-pill--coins {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.22), rgba(180, 83, 9, 0.34));
+      border: 1px solid rgba(255, 209, 102, 0.65);
+      box-shadow: 0 3px 10px rgba(251, 191, 36, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .tz-econ-pill--wallet {
+      background: linear-gradient(180deg, rgba(46, 229, 157, 0.22), rgba(5, 150, 105, 0.34));
+      border: 1px solid rgba(46, 229, 157, 0.65);
+      box-shadow: 0 3px 10px rgba(46, 229, 157, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .tz-econ-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tz-econ-icon {
+      font-size: 15px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .tz-econ-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.05;
+      min-width: 0;
+    }
+
+    .tz-econ-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .tz-econ-value {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .tz-econ-cta {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Economy Modals */
+    .tz-modal-card {
+      border-color: rgba(255, 209, 102, 0.55);
+    }
+
+    .tz-modal-card--wallet {
+      border-color: rgba(46, 229, 157, 0.55);
+    }
+
+    .tz-balance-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(7, 11, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .tz-balance-banner strong {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .tz-balance-banner--wallet strong {
+      color: var(--emerald);
+    }
+
+    .tz-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tz-earn-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: linear-gradient(160deg, rgba(0, 240, 255, 0.16), rgba(15, 23, 42, 0.85));
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .tz-earn-btn--invite {
+      border-color: rgba(255, 46, 151, 0.5);
+      background: linear-gradient(160deg, rgba(255, 46, 151, 0.18), rgba(15, 23, 42, 0.85));
+    }
+
+    .tz-earn-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tz-earn-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .tz-earn-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .tz-earn-reward {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .tz-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .tz-packs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .tz-pack-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text-primary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .tz-pack-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tz-pack-coins {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .tz-pack-price {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: rgba(46, 229, 157, 0.2);
+      color: var(--emerald);
+      border: 1px solid rgba(46, 229, 157, 0.4);
+    }
+
+    .tz-voucher-types {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tz-voucher-chip {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .tz-voucher-chip.is-active {
+      border-color: var(--emerald);
+      background: rgba(46, 229, 157, 0.18);
+      color: #fff;
+    }
+
+    .tz-redeem-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .tz-redeem-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .tz-redeem-receipt {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(46, 229, 157, 0.12);
+      border: 1px solid rgba(46, 229, 157, 0.45);
+      font-size: 12px;
+      line-height: 1.4;
+      color: #d1fae5;
+    }
+
+    .tz-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--cyan);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+      text-align: center;
+      font-family: inherit;
+    }
+  </style>
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -44,6 +328,31 @@
         </button>
       </div>
     </header>
+
+    <!-- Coins + ₹100 Wallet Top Bar -->
+    <div class="tz-economy-bar" aria-label="Coins and Wallet">
+      <button id="tzBtnOpenCoins" class="tz-econ-pill tz-econ-pill--coins" type="button" aria-label="Open Coins Store">
+        <span class="tz-econ-left">
+          <span class="tz-econ-icon" aria-hidden="true">🪙</span>
+          <span class="tz-econ-meta">
+            <span class="tz-econ-label">Coins</span>
+            <span id="tzCoinsBalance" class="tz-econ-value">100</span>
+          </span>
+        </span>
+        <span class="tz-econ-cta">+ Earn</span>
+      </button>
+
+      <button id="tzBtnOpenWallet" class="tz-econ-pill tz-econ-pill--wallet" type="button" aria-label="Open Wallet and Redeem Voucher">
+        <span class="tz-econ-left">
+          <span class="tz-econ-icon" aria-hidden="true">💳</span>
+          <span class="tz-econ-meta">
+            <span class="tz-econ-label">Wallet</span>
+            <span id="tzWalletBalance" class="tz-econ-value">₹100</span>
+          </span>
+        </span>
+        <span class="tz-econ-cta">Redeem</span>
+      </button>
+    </div>
 
     <!-- 2-Column Smart Auto-Scroll 3D Squircle App Icon Grid -->
     <section class="games-stage" aria-label="Games Launcher">
@@ -199,10 +508,460 @@
     </div>
   </div>
 
+  <!-- Coins Modal -->
+  <div id="tzCoinsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tz-coins-title">
+    <div class="suggest-modal-card tz-modal-card">
+      <button id="tzBtnCloseCoins" class="modal-close-btn" type="button" aria-label="Close Coins modal">✕</button>
+      <div class="suggest-modal-head">
+        <h2 id="tz-coins-title" class="suggest-title">🪙 TapZone Coins</h2>
+        <p class="suggest-subtitle">Earn free coins or convert from your ₹100 Wallet</p>
+      </div>
+
+      <div class="tz-balance-banner">
+        <span class="suggest-section-label">Your Coins</span>
+        <strong id="tzModalCoinsValue">100 🪙</strong>
+      </div>
+
+      <div class="tz-action-grid">
+        <button id="tzBtnWatchAd" class="tz-earn-btn" type="button">
+          <span class="tz-earn-title">📺 Watch Ad</span>
+          <span class="tz-earn-reward">+50 Coins</span>
+        </button>
+
+        <button id="tzBtnInvite" class="tz-earn-btn tz-earn-btn--invite" type="button">
+          <span class="tz-earn-title">👥 Invite Friend</span>
+          <span class="tz-earn-reward">Share &amp; Earn +250</span>
+        </button>
+      </div>
+
+      <span class="tz-section-title">Wallet-to-Coins Packs (Wallet: <span id="tzCoinsModalWallet">₹100</span>)</span>
+      <div id="tzPacksGrid" class="tz-packs-grid">
+        <button type="button" class="tz-pack-btn" data-rupees="5" data-coins="1200">
+          <span class="tz-pack-coins">🪙 1,200 Coins</span>
+          <span class="tz-pack-price">₹5</span>
+        </button>
+        <button type="button" class="tz-pack-btn" data-rupees="10" data-coins="2500">
+          <span class="tz-pack-coins">🪙 2,500 Coins</span>
+          <span class="tz-pack-price">₹10</span>
+        </button>
+        <button type="button" class="tz-pack-btn" data-rupees="20" data-coins="5200">
+          <span class="tz-pack-coins">🪙 5,200 Coins</span>
+          <span class="tz-pack-price">₹20</span>
+        </button>
+      </div>
+
+      <button id="tzSwitchToWallet" class="tz-link-btn" type="button">💳 Go to ₹100 Voucher Redeem →</button>
+    </div>
+  </div>
+
+  <!-- ₹100 Voucher Redeem Modal -->
+  <div id="tzWalletModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tz-wallet-title">
+    <div class="suggest-modal-card tz-modal-card--wallet">
+      <button id="tzBtnCloseWallet" class="modal-close-btn" type="button" aria-label="Close Wallet modal">✕</button>
+      <div class="suggest-modal-head">
+        <h2 id="tz-wallet-title" class="suggest-title">🎟️ ₹100 Voucher Redeem</h2>
+        <p class="suggest-subtitle">Redeem your ₹100 bonus or use it for Coin packs</p>
+      </div>
+
+      <div class="tz-balance-banner tz-balance-banner--wallet">
+        <span class="suggest-section-label">Wallet Balance</span>
+        <strong id="tzModalWalletValue">₹100</strong>
+      </div>
+
+      <div class="tz-section-title">Select Voucher Brand</div>
+      <div id="tzVoucherTypes" class="tz-voucher-types" role="group" aria-label="Voucher options">
+        <button type="button" class="tz-voucher-chip is-active" data-voucher="Amazon Pay">🛒 Amazon Pay</button>
+        <button type="button" class="tz-voucher-chip" data-voucher="Google Play">▶️ Google Play</button>
+        <button type="button" class="tz-voucher-chip" data-voucher="Flipkart">🛍️ Flipkart</button>
+      </div>
+
+      <form id="tzRedeemForm" class="suggest-form" novalidate>
+        <div class="suggest-field">
+          <label class="suggest-label" for="tzRedeemTarget">Email / Phone for Voucher</label>
+          <input
+            id="tzRedeemTarget"
+            class="suggest-input"
+            type="text"
+            maxlength="80"
+            placeholder="e.g. email@example.com or 9876543210"
+            autocomplete="off"
+          />
+        </div>
+
+        <button id="tzBtnRedeemSubmit" class="tz-redeem-btn" type="submit">
+          🎁 Redeem ₹100 Voucher
+        </button>
+      </form>
+
+      <div id="tzRedeemReceipt" class="tz-redeem-receipt hidden"></div>
+
+      <button id="tzSwitchToCoins" class="tz-link-btn" type="button">🪙 Convert Wallet to Coins Packs →</button>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="presence.js" data-game="Lobby"></script>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      const FIREBASE_DB_URL = "https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app";
+      const FIREBASE_APP_CDN = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
+      const FIREBASE_DB_CDN = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
+      const ECON_APP_NAME = "tapzone-economy";
+      const SHARE_TEXT = "Play instant 3D & neon arcade games on TapZone Arcade and earn Coins!";
+
+      const tg = window.Telegram && window.Telegram.WebApp;
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const userId = tgUser && tgUser.id ? String(tgUser.id) : "guest_browser";
+      const username =
+        (tgUser && (tgUser.username || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim())) ||
+        "Explorer";
+
+      const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+      const refMatch = typeof startParam === "string" ? startParam.match(/^ref_([A-Za-z0-9_-]+)$/) : null;
+      const incomingRef = refMatch && refMatch[1] !== userId ? refMatch[1] : null;
+
+      let coins = 100;
+      let wallet = 100;
+      let referredBy = incomingRef;
+      let matchesPlayed = 0;
+      let referralRewarded = false;
+      let selectedVoucher = "Amazon Pay";
+      let adBusy = false;
+      let dbInstance = null;
+      let userRef = null;
+
+      const elCoinsTop = document.getElementById("tzCoinsBalance");
+      const elWalletTop = document.getElementById("tzWalletBalance");
+      const elCoinsModalVal = document.getElementById("tzModalCoinsValue");
+      const elCoinsModalWallet = document.getElementById("tzCoinsModalWallet");
+      const elWalletModalVal = document.getElementById("tzModalWalletValue");
+
+      const coinsModal = document.getElementById("tzCoinsModal");
+      const walletModal = document.getElementById("tzWalletModal");
+      const btnWatchAd = document.getElementById("tzBtnWatchAd");
+      const btnInvite = document.getElementById("tzBtnInvite");
+      const packsGrid = document.getElementById("tzPacksGrid");
+      const voucherTypes = document.getElementById("tzVoucherTypes");
+      const redeemForm = document.getElementById("tzRedeemForm");
+      const redeemTarget = document.getElementById("tzRedeemTarget");
+      const redeemSubmit = document.getElementById("tzBtnRedeemSubmit");
+      const redeemReceipt = document.getElementById("tzRedeemReceipt");
+
+      let localToastTimer = null;
+      function notify(msg) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        if (localToastTimer) clearTimeout(localToastTimer);
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        localToastTimer = setTimeout(() => {
+          toast.classList.add("hidden");
+        }, 2600);
+      }
+
+      function renderBalances() {
+        const formattedCoins = coins.toLocaleString("en-IN");
+        if (elCoinsTop) elCoinsTop.textContent = formattedCoins;
+        if (elWalletTop) elWalletTop.textContent = "₹" + wallet;
+        if (elCoinsModalVal) elCoinsModalVal.textContent = formattedCoins + " 🪙";
+        if (elCoinsModalWallet) elCoinsModalWallet.textContent = "₹" + wallet;
+        if (elWalletModalVal) elWalletModalVal.textContent = "₹" + wallet;
+
+        if (redeemSubmit) {
+          redeemSubmit.disabled = wallet < 100;
+          redeemSubmit.textContent =
+            wallet >= 100
+              ? "🎁 Redeem ₹100 Voucher"
+              : "Need ₹" + (100 - wallet) + " more to Redeem ₹100";
+        }
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const existing = document.querySelector('script[src="' + src + '"]');
+          if (existing) {
+            if (existing.dataset.loaded === "1") return resolve();
+            existing.addEventListener("load", () => resolve(), { once: true });
+            existing.addEventListener("error", () => reject(new Error("Failed to load " + src)), { once: true });
+            return;
+          }
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.onload = () => {
+            s.dataset.loaded = "1";
+            resolve();
+          };
+          s.onerror = () => reject(new Error("Failed to load " + src));
+          document.head.appendChild(s);
+        });
+      }
+
+      async function getFirebaseDb() {
+        if (dbInstance) return dbInstance;
+        if (!window.firebase || !window.firebase.initializeApp) {
+          await loadScript(FIREBASE_APP_CDN);
+        }
+        if (!window.firebase || !window.firebase.database) {
+          await loadScript(FIREBASE_DB_CDN);
+        }
+        const fb = window.firebase;
+        const existingApp = fb.apps && fb.apps.find((a) => a.name === ECON_APP_NAME);
+        const app = existingApp || fb.initializeApp({ databaseURL: FIREBASE_DB_URL }, ECON_APP_NAME);
+        dbInstance = fb.database(app);
+        return dbInstance;
+      }
+
+      async function initFirebaseSync() {
+        try {
+          const db = await getFirebaseDb();
+          userRef = db.ref("users/" + userId);
+
+          userRef.on("value", (snap) => {
+            const data = snap.val();
+            if (!data) {
+              const initialData = {
+                coins: 100,
+                wallet: 100,
+                referredBy: incomingRef || null,
+                matchesPlayed: 0,
+                referralRewarded: false
+              };
+              userRef.set(initialData).catch(() => {});
+              coins = initialData.coins;
+              wallet = initialData.wallet;
+              referredBy = initialData.referredBy;
+              matchesPlayed = initialData.matchesPlayed;
+              referralRewarded = initialData.referralRewarded;
+            } else {
+              const patch = {};
+              if (typeof data.coins === "number") coins = Math.max(0, Math.floor(data.coins));
+              else patch.coins = coins;
+
+              if (typeof data.wallet === "number") wallet = Math.max(0, Math.floor(data.wallet));
+              else patch.wallet = wallet;
+
+              if (data.referredBy !== undefined) referredBy = data.referredBy;
+              else if (incomingRef) {
+                referredBy = incomingRef;
+                patch.referredBy = incomingRef;
+              }
+
+              if (typeof data.matchesPlayed === "number") matchesPlayed = Math.max(0, Math.floor(data.matchesPlayed));
+              else patch.matchesPlayed = 0;
+
+              if (typeof data.referralRewarded === "boolean") referralRewarded = data.referralRewarded;
+              else patch.referralRewarded = false;
+
+              if (Object.keys(patch).length > 0) {
+                userRef.update(patch).catch(() => {});
+              }
+            }
+            renderBalances();
+          });
+        } catch (_) {
+          renderBalances();
+        }
+      }
+
+      async function syncUserFields(fields) {
+        if (!userRef) {
+          const db = await getFirebaseDb();
+          userRef = db.ref("users/" + userId);
+        }
+        return userRef.update(fields);
+      }
+
+      function openModal(el) {
+        if (!el) return;
+        renderBalances();
+        el.classList.remove("hidden");
+      }
+
+      function closeModal(el) {
+        if (!el) return;
+        el.classList.add("hidden");
+      }
+
+      document.getElementById("tzBtnOpenCoins")?.addEventListener("click", () => openModal(coinsModal));
+      document.getElementById("tzBtnCloseCoins")?.addEventListener("click", () => closeModal(coinsModal));
+      document.getElementById("tzBtnOpenWallet")?.addEventListener("click", () => openModal(walletModal));
+      document.getElementById("tzBtnCloseWallet")?.addEventListener("click", () => closeModal(walletModal));
+
+      document.getElementById("tzSwitchToWallet")?.addEventListener("click", () => {
+        closeModal(coinsModal);
+        openModal(walletModal);
+      });
+
+      document.getElementById("tzSwitchToCoins")?.addEventListener("click", () => {
+        closeModal(walletModal);
+        openModal(coinsModal);
+      });
+
+      [coinsModal, walletModal].forEach((modal) => {
+        if (!modal) return;
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeModal(modal);
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeModal(coinsModal);
+          closeModal(walletModal);
+        }
+      });
+
+      // Watch Ad (+50 Coins) - ONLY triggers Monetag Zone 12401858 when clicked
+      if (btnWatchAd) {
+        btnWatchAd.addEventListener("click", () => {
+          if (adBusy) return;
+          const showAd = typeof window.show_12401858 === "function" ? window.show_12401858 : null;
+          if (!showAd) {
+            notify("⏳ Ad is loading, please try again in a moment.");
+            return;
+          }
+
+          adBusy = true;
+          btnWatchAd.disabled = true;
+          const titleEl = btnWatchAd.querySelector(".tz-earn-title");
+          if (titleEl) titleEl.textContent = "⏳ Loading Ad...";
+
+          Promise.resolve(showAd())
+            .then(async () => {
+              coins += 50;
+              renderBalances();
+              await syncUserFields({ coins });
+              try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
+              notify("🪙 +50 Coins added!");
+            })
+            .catch(() => {
+              notify("⚠️ Ad not completed. Please try again.");
+            })
+            .finally(() => {
+              adBusy = false;
+              btnWatchAd.disabled = false;
+              if (titleEl) titleEl.textContent = "📺 Watch Ad";
+            });
+        });
+      }
+
+      // Invite Friend - Opens Telegram share link ONLY (no instant coins)
+      if (btnInvite) {
+        btnInvite.addEventListener("click", () => {
+          const refLink = "https://t.me/TapZoneArcadeBot/arcade?startapp=ref_" + encodeURIComponent(userId);
+          const shareUrl =
+            "https://t.me/share/url?url=" +
+            encodeURIComponent(refLink) +
+            "&text=" +
+            encodeURIComponent(SHARE_TEXT);
+
+          if (typeof tg?.openTelegramLink === "function") {
+            try {
+              tg.openTelegramLink(shareUrl);
+              return;
+            } catch (_) {}
+          }
+          window.open(shareUrl, "_blank", "noopener");
+        });
+      }
+
+      // Wallet-to-Coins Packs
+      if (packsGrid) {
+        packsGrid.addEventListener("click", async (e) => {
+          const btn = e.target.closest(".tz-pack-btn");
+          if (!btn) return;
+          const rupees = Number(btn.dataset.rupees || 0);
+          const packCoins = Number(btn.dataset.coins || 0);
+          if (!rupees || !packCoins) return;
+
+          if (wallet < rupees) {
+            try { tg?.HapticFeedback?.notificationOccurred?.("warning"); } catch (_) {}
+            notify("⚠️ Insufficient Wallet balance (need ₹" + rupees + ")");
+            return;
+          }
+
+          wallet -= rupees;
+          coins += packCoins;
+          renderBalances();
+          try {
+            await syncUserFields({ wallet, coins });
+            try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
+            notify("✅ Converted ₹" + rupees + " → " + packCoins.toLocaleString("en-IN") + " Coins!");
+          } catch (_) {
+            notify("⚠️ Sync failed, please retry.");
+          }
+        });
+      }
+
+      // Voucher Brand Selection
+      if (voucherTypes) {
+        voucherTypes.addEventListener("click", (e) => {
+          const chip = e.target.closest(".tz-voucher-chip");
+          if (!chip) return;
+          voucherTypes.querySelectorAll(".tz-voucher-chip").forEach((c) => c.classList.remove("is-active"));
+          chip.classList.add("is-active");
+          selectedVoucher = chip.dataset.voucher || "Amazon Pay";
+        });
+      }
+
+      // ₹100 Voucher Redeem Submit -> push to Firebase voucherRequests
+      if (redeemForm) {
+        redeemForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (wallet < 100) {
+            notify("⚠️ Minimum ₹100 Wallet balance required!");
+            return;
+          }
+          const contact = (redeemTarget?.value || "").trim();
+          if (contact.length < 4) {
+            notify("Please enter a valid Email or Phone");
+            redeemTarget?.focus();
+            return;
+          }
+
+          if (redeemSubmit) redeemSubmit.disabled = true;
+
+          try {
+            const db = await getFirebaseDb();
+            const reqRef = db.ref("voucherRequests").push();
+            await reqRef.set({
+              tgId: userId,
+              username: username,
+              brand: selectedVoucher,
+              amount: 100,
+              contact: contact,
+              status: "pending",
+              createdAt: window.firebase.database.ServerValue.TIMESTAMP
+            });
+
+            wallet -= 100;
+            await syncUserFields({ wallet });
+
+            if (redeemTarget) redeemTarget.value = "";
+            if (redeemReceipt) {
+              redeemReceipt.innerHTML =
+                "<strong>✅ Voucher Request Submitted!</strong><br>" +
+                "Brand: " + selectedVoucher + " (₹100) • Status: <code>pending</code><br>" +
+                "Contact: " + contact;
+              redeemReceipt.classList.remove("hidden");
+            }
+            renderBalances();
+            try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
+            notify("🎟️ ₹100 " + selectedVoucher + " Voucher requested!");
+          } catch (_) {
+            notify("⚠️ Request failed. Please try again.");
+            renderBalances();
+          }
+        });
+      }
+
+      renderBalances();
+      initFirebaseSync();
+    })();
+  </script>
 </body>
 </html>
