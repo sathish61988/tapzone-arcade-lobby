@@ -69,7 +69,7 @@
     {
       title: "8-Ball Pool",
       badge: "TOURNAMENT",
-      url: "https://8-ball-pool-sathish61988.vercel.app/",
+      url: "https://8-ball-pool-omega.vercel.app/",
       iconType: "pool",
       themeColor: "emerald",
       comingSoon: false,
@@ -1712,7 +1712,7 @@
       c.lineTo(bx, by);
       c.stroke();
       c.restore();
-    });
+    }, ["#a7f3d0", "#10b981", "#064e3b"]);
   }
 
   function renderIconChess(ctx, size) {
@@ -1862,7 +1862,7 @@
       c.fill();
       c.stroke();
       c.restore();
-    });
+    }, ["#fef08a", "#d4a64a", "#78350f"]);
   }
 
   const ICON_RENDERERS = {
@@ -1912,7 +1912,12 @@
     const fullName = user
       ? [user.first_name, user.last_name].filter(Boolean).join(" ").trim()
       : "";
-    const displayName = fullName || user?.username || "Explorer";
+    let cachedName = "";
+    try { cachedName = localStorage.getItem("tz_verified_name") || ""; } catch (_) {}
+    const displayName = fullName || user?.username || cachedName || "Explorer";
+    if (fullName || user?.username) {
+      try { localStorage.setItem("tz_verified_name", displayName); } catch (_) {}
+    }
     nameEl.textContent = displayName;
 
     const initials =
@@ -2491,9 +2496,13 @@
 
     const tg = window.Telegram && window.Telegram.WebApp;
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    let currentUid = tgUser && tgUser.id ? String(tgUser.id) : "guest_browser";
+    let cachedUid = "";
+    try { cachedUid = localStorage.getItem("tz_verified_uid") || ""; } catch (_) {}
+    const urlUid = new URLSearchParams(window.location.search).get("uid") || "";
+    let currentUid = (tgUser && tgUser.id ? String(tgUser.id) : "") || urlUid.trim() || cachedUid || "guest_browser";
     let currentName =
       (tgUser && (tgUser.username || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim())) ||
+      (function () { try { return localStorage.getItem("tz_verified_name") || ""; } catch (_) { return ""; } })() ||
       "Explorer";
     let currentCoins = 100;
     let currentWallet = 0;
@@ -2508,16 +2517,32 @@
 
     btnCopy?.addEventListener("click", async () => {
       const link = getInviteUrl();
+      let copied = false;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(link);
-        } else if (inviteInput) {
-          inviteInput.select();
-          document.execCommand("copy");
+          copied = true;
         }
       } catch (_) {}
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = link;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          ta.style.top = "0";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, 99999);
+          copied = document.execCommand("copy");
+          ta.remove();
+        } catch (_) {}
+      }
       try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
-      showToast("✅ Copied!");
+      showToast("✅ Link Copied!");
     });
 
     btnShare?.addEventListener("click", () => {
@@ -2554,7 +2579,10 @@
     async function refreshLeaderboard() {
       if (!lbList) return;
       try {
-        const res = await fetch("https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users.json");
+        const res = await fetch(
+          "https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users.json",
+          { cache: "no-store" }
+        );
         if (!res.ok) throw new Error("Fetch failed");
         const raw = (await res.json()) || {};
         const rows = [];

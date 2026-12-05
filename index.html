@@ -1215,11 +1215,40 @@
       const SHARE_TEXT = "Play instant 3D & neon arcade games on TapZone Arcade and earn Coins!";
 
       const tg = window.Telegram && window.Telegram.WebApp;
-      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-      const userId = tgUser && tgUser.id ? String(tgUser.id) : "guest_browser";
-      const username =
-        (tgUser && (tgUser.username || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim())) ||
-        "Explorer";
+      let tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      let userId = "";
+      let username = "Explorer";
+
+      function readImmediateIdentity() {
+        tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (tgUser && tgUser.id) {
+          const id = String(tgUser.id);
+          const name = tgUser.username || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || "Explorer";
+          try {
+            localStorage.setItem("tz_verified_uid", id);
+            localStorage.setItem("tz_verified_name", name);
+          } catch (_) {}
+          return { id, name, verified: true };
+        }
+        const urlUid = new URLSearchParams(window.location.search).get("uid");
+        if (urlUid && urlUid.trim()) {
+          let cachedName = "Explorer";
+          try { cachedName = localStorage.getItem("tz_verified_name") || "Explorer"; } catch (_) {}
+          return { id: urlUid.trim(), name: cachedName, verified: true };
+        }
+        try {
+          const cachedUid = localStorage.getItem("tz_verified_uid");
+          const cachedName = localStorage.getItem("tz_verified_name");
+          if (cachedUid && cachedUid.trim()) {
+            return { id: cachedUid.trim(), name: cachedName || "Explorer", verified: true };
+          }
+        } catch (_) {}
+        return { id: "", name: "Explorer", verified: false };
+      }
+
+      const initialId = readImmediateIdentity();
+      userId = initialId.id || "guest_browser";
+      username = initialId.name;
 
       const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
       const queryRef = new URLSearchParams(window.location.search).get("ref") || "";
@@ -2250,7 +2279,25 @@
       drawWheel();
       renderBalances();
       renderSpinUI();
-      initFirebaseSync();
+      if (initialId.verified) {
+        initFirebaseSync();
+      } else {
+        // Wait up to 1.5s for Telegram WebApp initDataUnsafe.user.id before falling back to guest_browser
+        let waitedMs = 0;
+        const waitTimer = setInterval(() => {
+          waitedMs += 100;
+          const resolved = readImmediateIdentity();
+          if (resolved.verified || waitedMs >= 1500) {
+            clearInterval(waitTimer);
+            userId = resolved.id || "guest_browser";
+            username = resolved.name || "Explorer";
+            if (window.TapZoneLobbySocial && typeof window.TapZoneLobbySocial.updateStats === "function") {
+              window.TapZoneLobbySocial.updateStats({ userId, username });
+            }
+            initFirebaseSync();
+          }
+        }, 100);
+      }
     })();
   </script>
 </body>
