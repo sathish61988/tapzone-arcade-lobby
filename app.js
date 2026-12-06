@@ -8,81 +8,101 @@
     tg?.setBackgroundColor?.("#060913");
   } catch (_) {}
 
-  // Data-driven launcher registry: add future games by appending one object here.
-  const GAMES = [
+  const GAMES_CATALOG = [
     {
-      title: "Ludo Express",
-      badge: "TOURNAMENT",
-      url: "https://t.me/TapZoneArcadeBot/ludoexpress",
-      iconType: "ludo",
-      themeColor: "gold",
-      comingSoon: false,
+      id: "tournament",
+      title: "🏆 Tournament & 2P Arena",
+      games: [
+        {
+          title: "Ludo Express",
+          badge: "TOURNAMENT",
+          url: "https://t.me/TapZoneArcadeBot/ludoexpress",
+          iconType: "ludo",
+          themeColor: "gold",
+          comingSoon: false,
+        },
+        {
+          title: "8-Ball Pool",
+          badge: "TOURNAMENT",
+          url: "https://8-ball-pool-omega.vercel.app/",
+          iconType: "pool",
+          themeColor: "emerald",
+          comingSoon: false,
+        },
+        {
+          title: "Blitz Chess",
+          badge: "TOURNAMENT",
+          url: "https://blitz-chess.vercel.app/",
+          iconType: "chess",
+          themeColor: "emerald",
+          comingSoon: false,
+        },
+      ],
     },
     {
-      title: "Snakes & Ladders",
-      badge: "NEW",
-      url: "https://snakes-and-ladders-two-swart.vercel.app",
-      iconType: "snakes",
-      themeColor: "emerald",
-      comingSoon: false,
+      id: "classics",
+      title: "🎲 Board & Table Classics",
+      games: [
+        {
+          title: "Snakes & Ladders",
+          badge: "NEW",
+          url: "https://snakes-and-ladders-two-swart.vercel.app",
+          iconType: "snakes",
+          themeColor: "emerald",
+          comingSoon: false,
+        },
+        {
+          title: "Carrom Disc Pool",
+          badge: "LIVE 1V1",
+          url: "https://carrom-disc-pool.vercel.app",
+          iconType: "carrom",
+          themeColor: "walnut",
+          comingSoon: false,
+        },
+      ],
     },
     {
-      title: "Screw Jam",
-      badge: "3D",
-      url: "https://t.me/TapZoneArcadeBot/play",
-      iconType: "screw",
-      themeColor: "orange",
-      comingSoon: false,
-    },
-    {
-      title: "Neon Pipe Flow",
-      badge: "LIVE",
-      url: "https://t.me/TapZoneArcadeBot/neonpipe",
-      iconType: "pipe",
-      themeColor: "cyan",
-      comingSoon: false,
-    },
-    {
-      title: "Carrom Disc Pool",
-      badge: "LIVE 1V1",
-      url: "https://carrom-disc-pool.vercel.app",
-      iconType: "carrom",
-      themeColor: "walnut",
-      comingSoon: false,
-    },
-    {
-      title: "Sweet Block Blast",
-      badge: "NEW",
-      url: "https://sweet-block-blast.vercel.app",
-      iconType: "sweet",
-      themeColor: "royal",
-      comingSoon: false,
-    },
-    {
-      title: "Water Sort 3D",
-      badge: "NEW 3D",
-      url: "https://water-sort-3d.vercel.app",
-      iconType: "watersort",
-      themeColor: "sanctuary",
-      comingSoon: false,
-    },
-    {
-      title: "8-Ball Pool",
-      badge: "TOURNAMENT",
-      url: "https://8-ball-pool-omega.vercel.app/",
-      iconType: "pool",
-      themeColor: "emerald",
-      comingSoon: false,
-    },
-    {
-      title: "Blitz Chess",
-      badge: "TOURNAMENT",
-      url: "https://blitz-chess.vercel.app/",
-      iconType: "chess",
-      themeColor: "emerald",
-      comingSoon: false,
+      id: "puzzles",
+      title: "🧩 Brain & 3D Puzzles",
+      games: [
+        {
+          title: "Water Sort 3D",
+          badge: "NEW 3D",
+          url: "https://water-sort-3d.vercel.app",
+          iconType: "watersort",
+          themeColor: "sanctuary",
+          comingSoon: false,
+        },
+        {
+          title: "Screw Jam",
+          badge: "3D",
+          url: "https://t.me/TapZoneArcadeBot/play",
+          iconType: "screw",
+          themeColor: "orange",
+          comingSoon: false,
+        },
+        {
+          title: "Neon Pipe Flow",
+          badge: "LIVE",
+          url: "https://t.me/TapZoneArcadeBot/neonpipe",
+          iconType: "pipe",
+          themeColor: "cyan",
+          comingSoon: false,
+        },
+        {
+          title: "Sweet Block Blast",
+          badge: "NEW",
+          url: "https://sweet-block-blast.vercel.app",
+          iconType: "sweet",
+          themeColor: "royal",
+          comingSoon: false,
+        },
+      ],
     },
   ];
+
+  // Flat registry derived from GAMES_CATALOG for 100+ games scalability
+  const GAMES = GAMES_CATALOG.flatMap((cat) => cat.games);
 
   function getBadgeClass(badge) {
     const key = String(badge || "").toUpperCase();
@@ -1957,57 +1977,76 @@
     window.location.href = url;
   }
 
+  function buildGameTile(game) {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "app-tile";
+    tile.dataset.theme = game.themeColor || "gold";
+    tile.setAttribute("aria-label", game.comingSoon ? game.title : `Play ${game.title}`);
+
+    const badgeHtml = game.badge
+      ? `<span class="tile-badge ${getBadgeClass(game.badge)}">${game.badge}</span>`
+      : "";
+
+    const iconWrap = document.createElement("div");
+    iconWrap.className = "tile-icon-wrap";
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "tile-icon-canvas";
+    canvas.width = 220;
+    canvas.height = 220;
+    canvas.setAttribute("aria-hidden", "true");
+
+    const ctx = canvas.getContext("2d");
+    const renderer = ICON_RENDERERS[game.iconType] || renderIconChest;
+    if (ctx) renderer(ctx, 220);
+
+    iconWrap.appendChild(canvas);
+
+    tile.innerHTML = badgeHtml;
+    tile.appendChild(iconWrap);
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "tile-title";
+    titleEl.textContent = game.title;
+    tile.appendChild(titleEl);
+
+    tile.addEventListener("click", () => {
+      if (game.comingSoon || !game.url) {
+        try {
+          tg?.HapticFeedback?.notificationOccurred?.("warning");
+        } catch (_) {}
+        showToast("🎁 New game launching soon!");
+        return;
+      }
+      openTelegramUrl(game.url);
+    });
+
+    return tile;
+  }
+
   function renderGames() {
     const container = document.getElementById("games-list");
     if (!container) return;
 
     container.innerHTML = "";
-    for (const game of GAMES) {
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "app-tile";
-      tile.dataset.theme = game.themeColor || "gold";
-      tile.setAttribute("aria-label", game.comingSoon ? game.title : `Play ${game.title}`);
+    for (const cat of GAMES_CATALOG) {
+      const section = document.createElement("div");
+      section.className = "catalog-category";
 
-      const badgeHtml = game.badge
-        ? `<span class="tile-badge ${getBadgeClass(game.badge)}">${game.badge}</span>`
-        : "";
+      const header = document.createElement("div");
+      header.className = "catalog-header";
+      header.innerHTML = `<h3 class="catalog-title">${cat.title}</h3><span class="catalog-count">${cat.games.length} Games</span>`;
 
-      const iconWrap = document.createElement("div");
-      iconWrap.className = "tile-icon-wrap";
+      const row = document.createElement("div");
+      row.className = "catalog-row";
+      for (const game of cat.games) {
+        row.appendChild(buildGameTile(game));
+      }
 
-      const canvas = document.createElement("canvas");
-      canvas.className = "tile-icon-canvas";
-      canvas.width = 220;
-      canvas.height = 220;
-      canvas.setAttribute("aria-hidden", "true");
-
-      const ctx = canvas.getContext("2d");
-      const renderer = ICON_RENDERERS[game.iconType] || renderIconChest;
-      if (ctx) renderer(ctx, 220);
-
-      iconWrap.appendChild(canvas);
-
-      tile.innerHTML = badgeHtml;
-      tile.appendChild(iconWrap);
-
-      const titleEl = document.createElement("span");
-      titleEl.className = "tile-title";
-      titleEl.textContent = game.title;
-      tile.appendChild(titleEl);
-
-      tile.addEventListener("click", () => {
-        if (game.comingSoon || !game.url) {
-          try {
-            tg?.HapticFeedback?.notificationOccurred?.("warning");
-          } catch (_) {}
-          showToast("🎁 New game launching soon!");
-          return;
-        }
-        openTelegramUrl(game.url);
-      });
-
-      container.appendChild(tile);
+      section.appendChild(header);
+      section.appendChild(row);
+      container.appendChild(section);
     }
   }
 
@@ -2660,9 +2699,61 @@
     setInterval(refreshLeaderboard, 30000);
   }
 
+  function initLobbyTelegramBackButton() {
+    const modalIds = [
+      "adminLiveModal",
+      "suggestModal",
+      "adminPinModal",
+      "tzCoinsModal",
+      "tzWalletModal",
+      "tzCgOverlay",
+    ];
+
+    function getOpenModal() {
+      for (let i = modalIds.length - 1; i >= 0; i--) {
+        const el = document.getElementById(modalIds[i]);
+        if (el && !el.classList.contains("hidden")) return el;
+      }
+      return null;
+    }
+
+    function syncBackButton() {
+      try {
+        const bb = tg && tg.BackButton;
+        if (!bb) return;
+        if (getOpenModal()) bb.show();
+        else bb.hide();
+      } catch (_) {}
+    }
+
+    function onLobbyBackClick() {
+      const openEl = getOpenModal();
+      if (openEl) {
+        openEl.classList.add("hidden");
+        syncBackButton();
+      }
+    }
+
+    try {
+      const bb = tg && tg.BackButton;
+      if (bb) {
+        if (typeof bb.offClick === "function") bb.offClick(onLobbyBackClick);
+        bb.onClick(onLobbyBackClick);
+      }
+    } catch (_) {}
+
+    const observer = new MutationObserver(syncBackButton);
+    modalIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+    syncBackButton();
+  }
+
   initProfile();
   renderGames();
   initSuggestionBox();
   initAdminLiveMonitor();
   initSocialAndLeaderboard();
+  initLobbyTelegramBackButton();
 })();

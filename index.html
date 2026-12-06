@@ -855,8 +855,56 @@
       </button>
     </div>
 
-    <!-- Inline Lobby Spin Wheel Widget -->
-    <section id="tzInlineSpinCard" class="tz-inline-spin" aria-label="Daily Spin Wheel">
+    <!-- Top Fixed Upper Area: Top Winners Leaderboard + Invite & Earn -->
+    <div class="tz-upper-pinned">
+      <!-- 🏆 Top Winners Leaderboard -->
+      <section id="tzLeaderboardSection" class="tz-glass-card tz-leaderboard-card tz-compact-card" aria-label="Top Winners Leaderboard">
+        <div class="tz-glass-head">
+          <h2 class="tz-glass-title">🏆 Top Winners Leaderboard</h2>
+          <span class="tz-live-pill">LIVE</span>
+        </div>
+
+        <div id="tzLeaderboardList" class="tz-lb-list">
+          <div class="tz-lb-loading">Loading rankings...</div>
+        </div>
+
+        <div id="tzLeaderboardMyRank" class="tz-lb-my-rank">
+          <span class="tz-lb-rank">Your Rank</span>
+          <span class="tz-lb-name" id="tzMyRankName">Explorer</span>
+          <span class="tz-lb-scores">
+            <span class="tz-lb-wallet" id="tzMyRankWallet">₹0.00</span>
+            <span class="tz-lb-coins" id="tzMyRankCoins">100 🪙</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- 🎁 Invite & Earn (+250 Coins) -->
+      <section id="tzInviteSection" class="tz-glass-card tz-invite-card tz-compact-card" aria-label="Invite and Earn">
+        <div class="tz-glass-head">
+          <h2 class="tz-glass-title">🎁 Invite &amp; Earn <span class="tz-gold-accent">(+250 Coins)</span></h2>
+          <span class="tz-rule-badge">2 matches → +250 🪙</span>
+        </div>
+
+        <div class="tz-invite-compact-row">
+          <span class="tz-invite-mini-stat">Joined: <strong id="tzFriendsJoinedVal">0</strong></span>
+          <span class="tz-invite-mini-stat">Earned: <strong id="tzReferralEarnedVal" class="tz-gold-accent">0 🪙</strong></span>
+        </div>
+
+        <div class="tz-invite-link-row">
+          <input id="tzInviteLinkInput" class="tz-invite-input" type="text" readonly aria-label="Your Personal Invite Link" />
+          <button id="tzBtnCopyInvite" class="tz-copy-btn" type="button">📋 Copy</button>
+          <button id="tzBtnShareInvite" class="tz-share-tg-btn tz-share-tg-btn--sm" type="button">📤 Share</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Middle Scalable Category-Grouped Horizontal Game Catalog (100+ Games Ready) -->
+    <section class="games-stage" aria-label="Games Launcher">
+      <div id="games-list" class="games-catalog"></div>
+    </section>
+
+    <!-- Pinned Bottom Daily Spin Wheel Bar -->
+    <section id="tzInlineSpinCard" class="tz-inline-spin tz-bottom-spin" aria-label="Daily Spin Wheel">
       <div class="tz-wheel-stage">
         <div class="tz-wheel-pointer" aria-hidden="true"></div>
         <canvas id="tzWheelCanvas" class="tz-wheel-canvas" width="168" height="168"></canvas>
@@ -875,71 +923,6 @@
         </button>
       </div>
     </section>
-
-    <!-- 2-Column Smart Auto-Scroll 3D Squircle App Icon Grid -->
-    <section class="games-stage" aria-label="Games Launcher">
-      <div id="games-list" class="games-grid"></div>
-
-      <!-- 🎁 Invite & Earn (+250 Coins) Frosted-Glass Card -->
-      <section id="tzInviteSection" class="tz-glass-card tz-invite-card" aria-label="Invite and Earn">
-        <div class="tz-glass-head">
-          <div>
-            <h2 class="tz-glass-title">🎁 Invite &amp; Earn <span class="tz-gold-accent">(+250 Coins)</span></h2>
-            <p class="tz-glass-sub">Invite friends to TapZone Arcade</p>
-          </div>
-          <span class="tz-rule-badge">Friend plays 2 matches → You get +250 Coins!</span>
-        </div>
-
-        <div class="tz-invite-stats">
-          <div class="tz-stat-chip">
-            <span class="tz-stat-lbl">Friends Joined</span>
-            <span id="tzFriendsJoinedVal" class="tz-stat-val">0</span>
-          </div>
-          <div class="tz-stat-chip">
-            <span class="tz-stat-lbl">Total Earned</span>
-            <span id="tzReferralEarnedVal" class="tz-stat-val tz-gold-accent">0 🪙</span>
-          </div>
-        </div>
-
-        <div class="tz-invite-link-row">
-          <input id="tzInviteLinkInput" class="tz-invite-input" type="text" readonly aria-label="Your Personal Invite Link" />
-          <button id="tzBtnCopyInvite" class="tz-copy-btn" type="button">📋 Copy Link</button>
-        </div>
-
-        <button id="tzBtnShareInvite" class="tz-share-tg-btn" type="button">
-          📤 Share on Telegram
-        </button>
-      </section>
-
-      <!-- 🏆 Top Winners Leaderboard -->
-      <section id="tzLeaderboardSection" class="tz-glass-card tz-leaderboard-card" aria-label="Top Winners Leaderboard">
-        <div class="tz-glass-head">
-          <div>
-            <h2 class="tz-glass-title">🏆 Top Winners Leaderboard</h2>
-            <p class="tz-glass-sub">Live TapZone Arcade Rankings</p>
-          </div>
-          <span class="tz-live-pill">LIVE</span>
-        </div>
-
-        <div id="tzLeaderboardList" class="tz-lb-list">
-          <div class="tz-lb-loading">Loading rankings...</div>
-        </div>
-
-        <div id="tzLeaderboardMyRank" class="tz-lb-my-rank">
-          <span class="tz-lb-rank">Your Rank</span>
-          <span class="tz-lb-name" id="tzMyRankName">Explorer</span>
-          <span class="tz-lb-scores">
-            <span class="tz-lb-wallet" id="tzMyRankWallet">₹0.00</span>
-            <span class="tz-lb-coins" id="tzMyRankCoins">100 🪙</span>
-          </span>
-        </div>
-      </section>
-    </section>
-
-    <!-- Slim Footer -->
-    <footer class="lobby-footer">
-      <span class="footer-note">⚡ Instant Play • @TapZoneArcadeBot</span>
-    </footer>
   </main>
 
   <!-- New Game Suggestion Modal -->

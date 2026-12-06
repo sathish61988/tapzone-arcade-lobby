@@ -1258,3 +1258,145 @@ body {
   color: #fde68a;
   font-size: 11px;
 }
+
+/* ==================== 100+ Games Scalable Catalog & Pinned Upper/Bottom Sections ==================== */
+.tz-upper-pinned {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 max(12px, var(--safe-right)) 4px max(12px, var(--safe-left));
+}
+
+.tz-compact-card {
+  margin-top: 0;
+  padding: 8px 10px;
+  border-radius: 14px;
+  gap: 6px;
+}
+
+.tz-compact-card .tz-glass-title {
+  font-size: 12.5px;
+}
+
+.tz-compact-card .tz-lb-list {
+  max-height: 78px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+
+.tz-compact-card .tz-lb-row,
+.tz-compact-card .tz-lb-my-rank {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.tz-invite-compact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.tz-invite-mini-stat strong {
+  color: #f8fafc;
+}
+
+.tz-compact-card .tz-invite-input {
+  height: 30px;
+  font-size: 10.5px;
+}
+
+.tz-compact-card .tz-copy-btn {
+  height: 30px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+.tz-share-tg-btn--sm {
+  width: auto;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
+  border-radius: 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.games-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catalog-category {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.catalog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.catalog-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+}
+
+.catalog-count {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.catalog-row {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+}
+
+.catalog-row::-webkit-scrollbar {
+  display: none;
+}
+
+.catalog-row .app-tile {
+  flex: 0 0 90px;
+  width: 90px;
+  scroll-snap-align: start;
+  padding: 6px 5px 7px;
+  border-radius: 16px;
+}
+
+.catalog-row .tile-icon-wrap {
+  width: 72px;
+  height: 72px;
+}
+
+.catalog-row .tile-title {
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+
+.tz-bottom-spin {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  flex-shrink: 0;
+  margin: 2px max(12px, var(--safe-right)) 0 max(12px, var(--safe-left)) !important;
+}
