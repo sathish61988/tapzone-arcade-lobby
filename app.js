@@ -8,6 +8,33 @@
     tg?.setBackgroundColor?.("#060913");
   } catch (_) {}
 
+  const CAPTURED_TG_HASH = (() => {
+    try {
+      if (window.location.hash && window.location.hash.includes("tgWebAppData")) {
+        return window.location.hash;
+      }
+      const rawInit = sessionStorage.getItem("__telegram__initParams");
+      if (rawInit) {
+        const parsed = JSON.parse(rawInit);
+        if (parsed && parsed.tgWebAppData) {
+          const p = new URLSearchParams();
+          p.set("tgWebAppData", parsed.tgWebAppData);
+          if (parsed.tgWebAppVersion) p.set("tgWebAppVersion", parsed.tgWebAppVersion);
+          if (parsed.tgWebAppPlatform) p.set("tgWebAppPlatform", parsed.tgWebAppPlatform);
+          return "#" + p.toString();
+        }
+      }
+      if (tg?.initData) {
+        const p = new URLSearchParams();
+        p.set("tgWebAppData", tg.initData);
+        if (tg.version) p.set("tgWebAppVersion", tg.version);
+        if (tg.platform) p.set("tgWebAppPlatform", tg.platform);
+        return "#" + p.toString();
+      }
+    } catch (_) {}
+    return "";
+  })();
+
   const GAMES_CATALOG = [
     {
       id: "tournament",
@@ -2404,16 +2431,20 @@
         return;
       }
       let launchUrl = game.url;
-      if (launchUrl.startsWith("https://retro-arcade-pack.vercel.app")) {
+      if (!launchUrl.startsWith("https://t.me/")) {
         try {
           const u = new URL(launchUrl);
+          const searchParams = new URLSearchParams(window.location.search);
           const tgUid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
-          const qUid = new URLSearchParams(window.location.search).get("uid") || "";
+          const qUid = searchParams.get("uid") || "";
+          const qCoins = searchParams.get("coins");
           let cachedUid = "";
           try { cachedUid = localStorage.getItem("tz_verified_uid") || ""; } catch (_) {}
           const uid = tgUid || qUid || cachedUid;
           if (uid) u.searchParams.set("uid", uid);
+          if (qCoins !== null) u.searchParams.set("coins", qCoins);
           u.searchParams.set("lobby", window.location.origin + window.location.pathname);
+          if (CAPTURED_TG_HASH) u.hash = CAPTURED_TG_HASH;
           launchUrl = u.toString();
         } catch (_) {}
       }

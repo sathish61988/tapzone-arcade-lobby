@@ -1202,6 +1202,33 @@
 
       const tg = window.Telegram && window.Telegram.WebApp;
       try { window.Telegram?.WebApp?.ready(); } catch (_) {}
+
+      const CAPTURED_TG_HASH = (() => {
+        try {
+          if (window.location.hash && window.location.hash.includes("tgWebAppData")) {
+            return window.location.hash;
+          }
+          const rawInit = sessionStorage.getItem("__telegram__initParams");
+          if (rawInit) {
+            const parsed = JSON.parse(rawInit);
+            if (parsed && parsed.tgWebAppData) {
+              const p = new URLSearchParams();
+              p.set("tgWebAppData", parsed.tgWebAppData);
+              if (parsed.tgWebAppVersion) p.set("tgWebAppVersion", parsed.tgWebAppVersion);
+              if (parsed.tgWebAppPlatform) p.set("tgWebAppPlatform", parsed.tgWebAppPlatform);
+              return "#" + p.toString();
+            }
+          }
+          if (tg && tg.initData) {
+            const p = new URLSearchParams();
+            p.set("tgWebAppData", tg.initData);
+            if (tg.version) p.set("tgWebAppVersion", tg.version);
+            if (tg.platform) p.set("tgWebAppPlatform", tg.platform);
+            return "#" + p.toString();
+          }
+        } catch (_) {}
+        return "";
+      })();
       let tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       let userId = "";
       let username = "Explorer";
@@ -2119,16 +2146,21 @@
       function withLaunchParams(rawUrl) {
         const lobbyUrl = window.location.href.split("#")[0];
         const qCoins = new URLSearchParams(window.location.search).get("coins");
+        const isTgLink = String(rawUrl || "").startsWith("https://t.me/");
         try {
           const u = new URL(rawUrl);
           u.searchParams.set("uid", userId);
           if (qCoins !== null) u.searchParams.set("coins", qCoins);
           u.searchParams.set("lobby", lobbyUrl);
+          if (!isTgLink && CAPTURED_TG_HASH) {
+            u.hash = CAPTURED_TG_HASH;
+          }
           return u.toString();
         } catch (_) {
           const sep = rawUrl.includes("?") ? "&" : "?";
           const coinsPart = qCoins !== null ? "&coins=" + encodeURIComponent(qCoins) : "";
-          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + coinsPart + "&lobby=" + encodeURIComponent(lobbyUrl);
+          const hashPart = !isTgLink && CAPTURED_TG_HASH ? CAPTURED_TG_HASH : "";
+          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + coinsPart + "&lobby=" + encodeURIComponent(lobbyUrl) + hashPart;
         }
       }
 
@@ -2139,7 +2171,11 @@
           (e) => {
             const tile = e.target.closest(".app-tile");
             if (!tile) return;
-            const title = (tile.querySelector(".tile-title")?.textContent || "").trim();
+            const title = (
+              tile.querySelector(".tile-title")?.textContent ||
+              tile.closest(".catalog-item")?.querySelector(".catalog-title-under")?.textContent ||
+              ""
+            ).trim();
             const baseUrl = LOBBY_GAME_URLS[title];
             if (!baseUrl) return;
 
