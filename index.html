@@ -855,44 +855,26 @@
       </button>
     </div>
 
-    <!-- Top Fixed Upper Area: Top Winners Leaderboard + Invite & Earn -->
+    <!-- Top Fixed Upper Area: Live Recent Winners Ticker + Single-Strip Invite Banner -->
     <div class="tz-upper-pinned">
-      <!-- 🏆 Top Winners Leaderboard -->
-      <section id="tzLeaderboardSection" class="tz-glass-card tz-leaderboard-card tz-compact-card" aria-label="Top Winners Leaderboard">
-        <div class="tz-glass-head">
-          <h2 class="tz-glass-title">🏆 Top Winners Leaderboard</h2>
-          <span class="tz-live-pill">LIVE</span>
+      <!-- 🏆 Recent Winners Live Scrolling Ticker (Tap for Top 10 Modal) -->
+      <button id="tzWinnersTickerBtn" class="tz-winners-ticker" type="button" aria-label="Recent Winners — Tap to view Top 10">
+        <span class="tz-ticker-tag">🏆 LIVE</span>
+        <div class="tz-ticker-viewport">
+          <div id="tzWinnersTickerTrack" class="tz-ticker-track">
+            <span>🏆 Karthika won ₹0.75 in Ludo Express • ⚡ Arun won ₹0.75 in 8-Ball Pool • ♟️ Rahul won ₹0.75 in Blitz Chess • 🎯 Divya won ₹0.45 in Carrom</span>
+          </div>
         </div>
+      </button>
 
-        <div id="tzLeaderboardList" class="tz-lb-list">
-          <div class="tz-lb-loading">Loading rankings...</div>
+      <!-- 🎁 Ultra-Compact Single-Strip Invite & Earn (+250 Coins) Banner -->
+      <section id="tzInviteSection" class="tz-invite-strip" aria-label="Invite and Earn">
+        <div class="tz-invite-strip-left">
+          <span class="tz-invite-strip-title">🎁 Invite &amp; Earn <strong class="tz-gold-accent">+250 🪙</strong></span>
+          <span class="tz-joined-pill">Joined: <strong id="tzFriendsJoinedVal">0</strong></span>
         </div>
-
-        <div id="tzLeaderboardMyRank" class="tz-lb-my-rank">
-          <span class="tz-lb-rank">Your Rank</span>
-          <span class="tz-lb-name" id="tzMyRankName">Explorer</span>
-          <span class="tz-lb-scores">
-            <span class="tz-lb-wallet" id="tzMyRankWallet">₹0.00</span>
-            <span class="tz-lb-coins" id="tzMyRankCoins">100 🪙</span>
-          </span>
-        </div>
-      </section>
-
-      <!-- 🎁 Invite & Earn (+250 Coins) -->
-      <section id="tzInviteSection" class="tz-glass-card tz-invite-card tz-compact-card" aria-label="Invite and Earn">
-        <div class="tz-glass-head">
-          <h2 class="tz-glass-title">🎁 Invite &amp; Earn <span class="tz-gold-accent">(+250 Coins)</span></h2>
-          <span class="tz-rule-badge">2 matches → +250 🪙</span>
-        </div>
-
-        <div class="tz-invite-compact-row">
-          <span class="tz-invite-mini-stat">Joined: <strong id="tzFriendsJoinedVal">0</strong></span>
-          <span class="tz-invite-mini-stat">Earned: <strong id="tzReferralEarnedVal" class="tz-gold-accent">0 🪙</strong></span>
-        </div>
-
-        <div class="tz-invite-link-row">
-          <input id="tzInviteLinkInput" class="tz-invite-input" type="text" readonly aria-label="Your Personal Invite Link" />
-          <button id="tzBtnCopyInvite" class="tz-copy-btn" type="button">📋 Copy</button>
+        <div class="tz-invite-strip-actions">
+          <button id="tzBtnCopyInvite" class="tz-copy-btn tz-copy-btn--sm" type="button">📋 Copy</button>
           <button id="tzBtnShareInvite" class="tz-share-tg-btn tz-share-tg-btn--sm" type="button">📤 Share</button>
         </div>
       </section>
@@ -1181,6 +1163,28 @@
     <div class="tz-cg-win-wrap">
       <div id="tzCgWinBadge" class="tz-cg-win-badge"></div>
       <button id="tzCgCollectBtn" class="tz-cg-collect-btn hidden" type="button">✨ Collect</button>
+    </div>
+  </div>
+
+  <!-- Top 10 Winners Leaderboard Modal (opens on ticker tap) -->
+  <div id="tzTop10Modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tzTop10Title">
+    <div class="suggest-modal-card tz-top10-modal-card">
+      <button id="tzBtnCloseTop10" class="modal-close-btn" type="button" aria-label="Close leaderboard">✕</button>
+      <div class="tz-glass-head">
+        <h2 id="tzTop10Title" class="tz-glass-title">🏆 Top 10 Winners</h2>
+        <span class="tz-live-pill">LIVE</span>
+      </div>
+      <div id="tzLeaderboardList" class="tz-lb-list tz-lb-list--modal">
+        <div class="tz-lb-loading">Loading rankings...</div>
+      </div>
+      <div id="tzLeaderboardMyRank" class="tz-lb-my-rank">
+        <span class="tz-lb-rank">Your Rank</span>
+        <span class="tz-lb-name" id="tzMyRankName">Explorer</span>
+        <span class="tz-lb-scores">
+          <span class="tz-lb-wallet" id="tzMyRankWallet">₹0.00</span>
+          <span class="tz-lb-coins" id="tzMyRankCoins">100 🪙</span>
+        </span>
+      </div>
     </div>
   </div>
 

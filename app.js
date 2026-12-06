@@ -1978,6 +1978,9 @@
   }
 
   function buildGameTile(game) {
+    const item = document.createElement("div");
+    item.className = "catalog-item";
+
     const tile = document.createElement("button");
     tile.type = "button";
     tile.className = "app-tile";
@@ -2006,11 +2009,6 @@
     tile.innerHTML = badgeHtml;
     tile.appendChild(iconWrap);
 
-    const titleEl = document.createElement("span");
-    titleEl.className = "tile-title";
-    titleEl.textContent = game.title;
-    tile.appendChild(titleEl);
-
     tile.addEventListener("click", () => {
       if (game.comingSoon || !game.url) {
         try {
@@ -2022,7 +2020,13 @@
       openTelegramUrl(game.url);
     });
 
-    return tile;
+    const titleEl = document.createElement("span");
+    titleEl.className = "catalog-title-under";
+    titleEl.textContent = game.title;
+
+    item.appendChild(tile);
+    item.appendChild(titleEl);
+    return item;
   }
 
   function renderGames() {
@@ -2615,8 +2619,22 @@
       return `Player #${tail}`;
     }
 
+    const tickerBtn = document.getElementById("tzWinnersTickerBtn");
+    const tickerTrack = document.getElementById("tzWinnersTickerTrack");
+    const top10Modal = document.getElementById("tzTop10Modal");
+    const closeTop10Btn = document.getElementById("tzBtnCloseTop10");
+
+    tickerBtn?.addEventListener("click", () => {
+      top10Modal?.classList.remove("hidden");
+    });
+    closeTop10Btn?.addEventListener("click", () => {
+      top10Modal?.classList.add("hidden");
+    });
+    top10Modal?.addEventListener("click", (e) => {
+      if (e.target === top10Modal) top10Modal.classList.add("hidden");
+    });
+
     async function refreshLeaderboard() {
-      if (!lbList) return;
       try {
         const res = await fetch(
           "https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users.json",
@@ -2642,24 +2660,42 @@
         });
 
         const top10 = rows.slice(0, 10);
-        if (top10.length === 0) {
-          lbList.innerHTML = '<div class="tz-lb-loading">No winners yet. Be the first!</div>';
-        } else {
-          const medals = ["🥇", "🥈", "🥉"];
-          lbList.innerHTML = top10
-            .map((r, idx) => {
-              const rankStr = idx < 3 ? medals[idx] : `#${idx + 1}`;
-              const isMe = r.id === currentUid ? " is-me" : "";
-              return `<div class="tz-lb-row${isMe}">
-                <span class="tz-lb-rank">${rankStr}</span>
-                <span class="tz-lb-name">${escapeHtml(r.name)}</span>
-                <span class="tz-lb-scores">
-                  <span class="tz-lb-wallet">₹${r.wallet.toFixed(2)}</span>
-                  <span class="tz-lb-coins">${r.coins.toLocaleString("en-IN")} 🪙</span>
-                </span>
-              </div>`;
-            })
-            .join("");
+        if (tickerTrack) {
+          const winners = rows.filter((r) => r.wallet > 0).slice(0, 8);
+          const gamesList = ["Ludo Express", "8-Ball Pool", "Blitz Chess", "Carrom Disc Pool"];
+          const liveItems = winners.map(
+            (r, idx) => `🏆 ${escapeHtml(r.name)} won ₹${r.wallet.toFixed(2)} in ${gamesList[idx % gamesList.length]}`
+          );
+          const fallbackItems = [
+            "🏆 Karthika won ₹0.75 in Ludo Express",
+            "⚡ Arun won ₹0.75 in 8-Ball Pool",
+            "♟️ Rahul won ₹0.75 in Blitz Chess",
+            "🎯 Divya won ₹0.45 in Carrom Disc Pool",
+          ];
+          const items = liveItems.length > 0 ? [...liveItems, ...fallbackItems.slice(0, 2)] : fallbackItems;
+          tickerTrack.innerHTML = `<span>${items.join("  •  ")}</span>`;
+        }
+
+        if (lbList) {
+          if (top10.length === 0) {
+            lbList.innerHTML = '<div class="tz-lb-loading">No winners yet. Be the first!</div>';
+          } else {
+            const medals = ["🥇", "🥈", "🥉"];
+            lbList.innerHTML = top10
+              .map((r, idx) => {
+                const rankStr = idx < 3 ? medals[idx] : `#${idx + 1}`;
+                const isMe = r.id === currentUid ? " is-me" : "";
+                return `<div class="tz-lb-row${isMe}">
+                  <span class="tz-lb-rank">${rankStr}</span>
+                  <span class="tz-lb-name">${escapeHtml(r.name)}</span>
+                  <span class="tz-lb-scores">
+                    <span class="tz-lb-wallet">₹${r.wallet.toFixed(2)}</span>
+                    <span class="tz-lb-coins">${r.coins.toLocaleString("en-IN")} 🪙</span>
+                  </span>
+                </div>`;
+              })
+              .join("");
+          }
         }
 
         const myIdx = rows.findIndex((r) => r.id === currentUid);
@@ -2706,6 +2742,7 @@
       "adminPinModal",
       "tzCoinsModal",
       "tzWalletModal",
+      "tzTop10Modal",
       "tzCgOverlay",
     ];
 
