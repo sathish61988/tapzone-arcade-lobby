@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#070a14" />
   <title>TapZone Arcade</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <link rel="stylesheet" href="style.css" />
   <style>
     /* Economy Top Bar (Coins + Wallet) */
@@ -1200,6 +1201,7 @@
       const SHARE_TEXT = "Play instant 3D & neon arcade games on TapZone Arcade and earn Coins!";
 
       const tg = window.Telegram && window.Telegram.WebApp;
+      try { window.Telegram?.WebApp?.ready(); } catch (_) {}
       let tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       let userId = "";
       let username = "Explorer";
@@ -2034,9 +2036,69 @@
         });
       }
 
+      let adsgramController = null;
+      function getAdsgramController() {
+        if (adsgramController) return adsgramController;
+        if (!window.Adsgram || typeof window.Adsgram.init !== "function") {
+          return null;
+        }
+        const isDebug = new URLSearchParams(window.location.search).get("debug") === "1";
+        adsgramController = window.Adsgram.init(
+          isDebug ? { blockId: "63871", debug: true } : { blockId: "63871" }
+        );
+        return adsgramController;
+      }
+
+      function grantExtraSpin() {
+        const today = getTodayStr();
+        if (adSpinDate !== today) {
+          adSpinDate = today;
+          adSpinsUsed = 0;
+        }
+        adSpinsUsed += 1;
+        extraSpins += 1;
+        syncUserFields({ adSpinDate, adSpinsUsed, extraSpins }).catch(() => {});
+        renderSpinUI();
+        try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
+        notify("⚡ +1 Extra Spin unlocked!");
+      }
+
       if (btnSpinWatchAd) {
         btnSpinWatchAd.addEventListener("click", () => {
-          notify("⏳ Ads are currently unavailable.");
+          if (spinBusy || adBusy) return;
+          if (getTodayAdSpinsUsed() >= MAX_AD_SPINS_PER_DAY) {
+            renderSpinUI();
+            return;
+          }
+
+          const controller = getAdsgramController();
+          if (!controller || typeof controller.show !== "function") {
+            console.error("AdsGram SDK unavailable: window.Adsgram.init could not create controller.");
+            notify("⏳ Ads are currently unavailable. Try again in a moment.");
+            return;
+          }
+
+          adBusy = true;
+          btnSpinWatchAd.disabled = true;
+          btnSpinWatchAd.textContent = "⏳ Loading Ad...";
+
+          controller
+            .show()
+            .then((result) => {
+              grantExtraSpin();
+            })
+            .catch((err) => {
+              console.error(err);
+              const msg = err?.description
+                ? `⏳ ${err.description}`
+                : "⏳ Ads are currently unavailable. Try again in a moment.";
+              notify(msg);
+            })
+            .finally(() => {
+              adBusy = false;
+              btnSpinWatchAd.disabled = false;
+              renderSpinUI();
+            });
         });
       }
 
@@ -2050,19 +2112,23 @@
         "Sweet Block Blast": "https://sweet-block-blast.vercel.app",
         "Water Sort 3D": "https://water-sort-3d.vercel.app",
         "8-Ball Pool": "https://8-ball-pool-omega.vercel.app/",
-        "Blitz Chess": "https://blitz-chess.vercel.app/"
+        "Blitz Chess": "https://blitz-chess.vercel.app/",
+        "Pixel Ring Slam": "https://pixel-ring-slam.vercel.app"
       };
 
       function withLaunchParams(rawUrl) {
         const lobbyUrl = window.location.href.split("#")[0];
+        const qCoins = new URLSearchParams(window.location.search).get("coins");
         try {
           const u = new URL(rawUrl);
           u.searchParams.set("uid", userId);
+          if (qCoins !== null) u.searchParams.set("coins", qCoins);
           u.searchParams.set("lobby", lobbyUrl);
           return u.toString();
         } catch (_) {
           const sep = rawUrl.includes("?") ? "&" : "?";
-          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + "&lobby=" + encodeURIComponent(lobbyUrl);
+          const coinsPart = qCoins !== null ? "&coins=" + encodeURIComponent(qCoins) : "";
+          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + coinsPart + "&lobby=" + encodeURIComponent(lobbyUrl);
         }
       }
 

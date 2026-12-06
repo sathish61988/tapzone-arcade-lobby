@@ -100,6 +100,20 @@
       ],
     },
     {
+      id: "retro-arcade-live",
+      title: "🕹️ Retro Arcade",
+      games: [
+        {
+          title: "Pixel Ring Slam",
+          badge: "LIVE 1V1",
+          url: "https://pixel-ring-slam.vercel.app",
+          iconType: "pixelringslam",
+          themeColor: "royal",
+          comingSoon: false,
+        },
+      ],
+    },
+    {
       id: "retro-arcade",
       title: "🕹️ Retro Arcade Classics",
       games: [
@@ -1987,6 +2001,42 @@
     }, borderColors);
   }
 
+  function renderIconPixelRingSlam(c, size) {
+    drawRetroSquircle(c, size, "#4c1d95", "#090d1a", ["#f472b6", "#a855f7", "#3b0764"], (ctx, s) => {
+      // Wrestling ring mat & corner posts
+      ctx.fillStyle = "#1e1b4b";
+      ctx.fillRect(s * 0.2, s * 0.44, s * 0.6, s * 0.34);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(s * 0.2, s * 0.44, s * 0.6, s * 0.34);
+
+      // Ring ropes
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.2, s * 0.52);
+      ctx.lineTo(s * 0.8, s * 0.52);
+      ctx.stroke();
+
+      // Two pixel brawlers facing off
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(s * 0.28, s * 0.35, 22, 28);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(s * 0.31, s * 0.25, 16, 14);
+
+      ctx.fillStyle = "#f97316";
+      ctx.fillRect(s * 0.61, s * 0.35, 22, 28);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(s * 0.64, s * 0.25, 16, 14);
+
+      // Impact star burst
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.42, 11, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
   function renderIconContra(c, size) {
     drawRetroSquircle(c, size, "#7f1d1d", "#0f172a", ["#fca5a5", "#ef4444", "#7f1d1d"], (ctx, s) => {
       // Spread-gun 5-way laser fan
@@ -2230,6 +2280,7 @@
     kungfu: renderIconKungFu,
     bricksmash: renderIconBrickSmash,
     blockstack: renderIconBlockStack,
+    pixelringslam: renderIconPixelRingSlam,
   };
 
   function getBadgeClass(badge) {
