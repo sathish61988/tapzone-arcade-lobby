@@ -99,6 +99,92 @@
         },
       ],
     },
+    {
+      id: "retro-arcade",
+      title: "🕹️ Retro Arcade Classics",
+      games: [
+        {
+          title: "Contra Commando",
+          badge: "NEW",
+          url: "https://retro-arcade-pack.vercel.app/?game=contra-commando",
+          iconType: "contra",
+          themeColor: "orange",
+          comingSoon: false,
+        },
+        {
+          title: "Metal Slug Squad",
+          badge: "RETRO",
+          url: "https://retro-arcade-pack.vercel.app/?game=metal-slug-squad",
+          iconType: "metalslug",
+          themeColor: "gold",
+          comingSoon: false,
+        },
+        {
+          title: "Adventure Island",
+          badge: "RETRO",
+          url: "https://retro-arcade-pack.vercel.app/?game=adventure-island-runner",
+          iconType: "island",
+          themeColor: "emerald",
+          comingSoon: false,
+        },
+        {
+          title: "Double Dragon",
+          badge: "RETRO",
+          url: "https://retro-arcade-pack.vercel.app/?game=double-dragon-quest",
+          iconType: "doubledragon",
+          themeColor: "royal",
+          comingSoon: false,
+        },
+        {
+          title: "Alien Blaster",
+          badge: "NEW",
+          url: "https://retro-arcade-pack.vercel.app/?game=alien-planet-blaster",
+          iconType: "alienblaster",
+          themeColor: "cyan",
+          comingSoon: false,
+        },
+        {
+          title: "Super Jumper",
+          badge: "RETRO",
+          url: "https://retro-arcade-pack.vercel.app/?game=super-jumper",
+          iconType: "superjumper",
+          themeColor: "gold",
+          comingSoon: false,
+        },
+        {
+          title: "Sky Striker 1945",
+          badge: "NEW",
+          url: "https://retro-arcade-pack.vercel.app/?game=sky-striker-1945",
+          iconType: "skystriker",
+          themeColor: "cyan",
+          comingSoon: false,
+        },
+        {
+          title: "Kung-Fu Master",
+          badge: "RETRO",
+          url: "https://retro-arcade-pack.vercel.app/?game=kung-fu-master",
+          iconType: "kungfu",
+          themeColor: "orange",
+          comingSoon: false,
+        },
+        {
+          title: "Retro Brick Smash",
+          badge: "RETRO",
+          url: "https://retro-arcade-pack.vercel.app/?game=retro-brick-smash",
+          iconType: "bricksmash",
+          themeColor: "sanctuary",
+          comingSoon: false,
+        },
+        {
+          title: "Retro Block Stack",
+          badge: "RETRO",
+          url: "https://retro-arcade-pack.vercel.app/?game=retro-block-stack",
+          iconType: "blockstack",
+          themeColor: "royal",
+          comingSoon: false,
+        },
+      ],
+    },
   ];
 
   // Flat registry derived from GAMES_CATALOG for 100+ games scalability
@@ -1885,6 +1971,244 @@
     }, ["#fef08a", "#d4a64a", "#78350f"]);
   }
 
+  function drawRetroSquircle(c, size, bgTop, bgBot, borderColors, drawArtFn) {
+    drawSquircleBase(c, size, 12, 44, (ctx, x, y, w, h) => {
+      const g = ctx.createLinearGradient(x, y, x, y + h);
+      g.addColorStop(0, bgTop);
+      g.addColorStop(1, bgBot);
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      for (let gy = y + 18; gy < y + h; gy += 16) {
+        ctx.fillRect(x, gy, w, 1);
+      }
+      drawArtFn(ctx, size);
+    }, borderColors);
+  }
+
+  function renderIconContra(c, size) {
+    drawRetroSquircle(c, size, "#7f1d1d", "#0f172a", ["#fca5a5", "#ef4444", "#7f1d1d"], (ctx, s) => {
+      // Spread-gun 5-way laser fan
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 4;
+      [-0.45, -0.22, 0, 0.22, 0.45].forEach((a) => {
+        ctx.beginPath();
+        ctx.moveTo(s * 0.34, s * 0.56);
+        ctx.lineTo(s * 0.34 + Math.cos(a) * 95, s * 0.56 + Math.sin(a) * 95);
+        ctx.stroke();
+      });
+      // Commando bust & red headband
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillRect(s * 0.22, s * 0.46, 36, 48);
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.arc(s * 0.3, s * 0.4, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(s * 0.21, s * 0.34, 42, 9);
+      // [S] badge
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(s * 0.72, s * 0.28, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("S", s * 0.72, s * 0.31);
+    });
+  }
+
+  function renderIconMetalSlug(c, size) {
+    drawRetroSquircle(c, size, "#78350f", "#1e1b4b", ["#fde047", "#f59e0b", "#78350f"], (ctx, s) => {
+      // 3D Mini Slug Tank
+      ctx.fillStyle = "#334155";
+      roundRect(ctx, s * 0.2, s * 0.62, s * 0.58, 28, 14);
+      ctx.fill();
+      ctx.fillStyle = "#facc15";
+      roundRect(ctx, s * 0.25, s * 0.46, s * 0.46, 32, 8);
+      ctx.fill();
+      ctx.fillStyle = "#cbd5e1";
+      roundRect(ctx, s * 0.34, s * 0.33, s * 0.28, 22, 7);
+      ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(s * 0.58, s * 0.38, 44, 10);
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.arc(s * 0.82, s * 0.43, 10, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function renderIconAdventureIsland(c, size) {
+    drawRetroSquircle(c, size, "#0284c7", "#065f46", ["#6ee7b7", "#10b981", "#064e3b"], (ctx, s) => {
+      // Skateboard
+      ctx.fillStyle = "#ec4899";
+      roundRect(ctx, s * 0.22, s * 0.68, s * 0.56, 14, 7);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(s * 0.32, s * 0.78, 8, 0, Math.PI * 2);
+      ctx.arc(s * 0.68, s * 0.78, 8, 0, Math.PI * 2);
+      ctx.fill();
+      // 3D Stone Axe
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(s * 0.46, s * 0.3, 12, 76);
+      ctx.fillStyle = "#e2e8f0";
+      roundRect(ctx, s * 0.3, s * 0.26, 48, 26, 8);
+      ctx.fill();
+    });
+  }
+
+  function renderIconDoubleDragon(c, size) {
+    drawRetroSquircle(c, size, "#831843", "#1e1b4b", ["#f9a8d4", "#ec4899", "#831843"], (ctx, s) => {
+      // Impact star
+      ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.5, 56, 0, Math.PI * 2);
+      ctx.fill();
+      // 3D Fist
+      ctx.fillStyle = "#fb923c";
+      roundRect(ctx, s * 0.3, s * 0.32, s * 0.4, s * 0.36, 16);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillRect(s * 0.34, s * 0.64, s * 0.32, 18);
+    });
+  }
+
+  function renderIconAlienBlaster(c, size) {
+    drawRetroSquircle(c, size, "#4c1d95", "#090d1a", ["#c4b5fd", "#8b5cf6", "#4c1d95"], (ctx, s) => {
+      // Plasma beam
+      ctx.fillStyle = "#00f0ff";
+      ctx.fillRect(s * 0.46, s * 0.46, s * 0.38, 10);
+      // Jetpack Helmet
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(s * 0.38, s * 0.48, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#06b6d4";
+      roundRect(ctx, s * 0.36, s * 0.4, 28, 16, 6);
+      ctx.fill();
+      // Jet flame
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(s * 0.2, s * 0.58);
+      ctx.lineTo(s * 0.3, s * 0.58);
+      ctx.lineTo(s * 0.25, s * 0.8);
+      ctx.fill();
+    });
+  }
+
+  function renderIconSuperJumper(c, size) {
+    drawRetroSquircle(c, size, "#2563eb", "#1e3a8a", ["#fde047", "#f59e0b", "#b45309"], (ctx, s) => {
+      // 3D Question Block
+      const bx = s * 0.27;
+      const by = s * 0.28;
+      const bs = s * 0.46;
+      ctx.fillStyle = "#facc15";
+      roundRect(ctx, bx, by, bs, bs, 14);
+      ctx.fill();
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = "#78350f";
+      ctx.font = "900 58px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("?", s * 0.5, s * 0.61);
+    });
+  }
+
+  function renderIconSkyStriker(c, size) {
+    drawRetroSquircle(c, size, "#0369a1", "#0f172a", ["#67e8f9", "#06b6d4", "#0e7490"], (ctx, s) => {
+      // Fighter Jet
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(s * 0.5, s * 0.2);
+      ctx.lineTo(s * 0.78, s * 0.64);
+      ctx.lineTo(s * 0.56, s * 0.58);
+      ctx.lineTo(s * 0.6, s * 0.78);
+      ctx.lineTo(s * 0.5, s * 0.72);
+      ctx.lineTo(s * 0.4, s * 0.78);
+      ctx.lineTo(s * 0.44, s * 0.58);
+      ctx.lineTo(s * 0.22, s * 0.64);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#00f0ff";
+      ctx.beginPath();
+      ctx.ellipse(s * 0.5, s * 0.42, 7, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function renderIconKungFu(c, size) {
+    drawRetroSquircle(c, size, "#9a3412", "#450a0a", ["#fdba74", "#f97316", "#9a3412"], (ctx, s) => {
+      // Sunburst
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.48, 44, 0, Math.PI * 2);
+      ctx.fill();
+      // Martial artist silhouette
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(s * 0.44, s * 0.34, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(s * 0.44, s * 0.44);
+      ctx.lineTo(s * 0.42, s * 0.62);
+      ctx.lineTo(s * 0.76, s * 0.46); // flying kick
+      ctx.moveTo(s * 0.42, s * 0.62);
+      ctx.lineTo(s * 0.3, s * 0.78);
+      ctx.stroke();
+    });
+  }
+
+  function renderIconBrickSmash(c, size) {
+    drawRetroSquircle(c, size, "#0f766e", "#090d1a", ["#5eead4", "#14b8a6", "#0f766e"], (ctx, s) => {
+      const cols = ["#ef4444", "#f97316", "#facc15", "#22c55e"];
+      cols.forEach((col, r) => {
+        ctx.fillStyle = col;
+        for (let i = 0; i < 3; i++) {
+          roundRect(ctx, s * 0.2 + i * 46, s * 0.24 + r * 18, 40, 12, 4);
+          ctx.fill();
+        }
+      });
+      // Paddle & ball
+      ctx.fillStyle = "#38bdf8";
+      roundRect(ctx, s * 0.28, s * 0.74, s * 0.44, 14, 7);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(s * 0.54, s * 0.62, 10, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function renderIconBlockStack(c, size) {
+    drawRetroSquircle(c, size, "#312e81", "#090d1a", ["#a5b4fc", "#6366f1", "#312e81"], (ctx, s) => {
+      const cell = 24;
+      const drawCell = (gx, gy, col) => {
+        ctx.fillStyle = col;
+        roundRect(ctx, s * 0.23 + gx * cell, s * 0.24 + gy * cell, cell - 2, cell - 2, 4);
+        ctx.fill();
+      };
+      // T-piece (purple)
+      [[1, 0], [0, 1], [1, 1], [2, 1]].forEach(([x, y]) => drawCell(x, y, "#a855f7"));
+      // L-piece (orange)
+      [[3, 1], [3, 2], [3, 3], [4, 3]].forEach(([x, y]) => drawCell(x, y, "#f97316"));
+      // I-piece (cyan)
+      [[0, 3], [1, 3], [2, 3]].forEach(([x, y]) => drawCell(x, y, "#00f0ff"));
+    });
+  }
+
   const ICON_RENDERERS = {
     ludo: renderIconLudo,
     snakes: renderIconSnakes,
@@ -1896,12 +2220,23 @@
     pool: renderIconPool,
     chess: renderIconChess,
     chest: renderIconChest,
+    contra: renderIconContra,
+    metalslug: renderIconMetalSlug,
+    island: renderIconAdventureIsland,
+    doubledragon: renderIconDoubleDragon,
+    alienblaster: renderIconAlienBlaster,
+    superjumper: renderIconSuperJumper,
+    skystriker: renderIconSkyStriker,
+    kungfu: renderIconKungFu,
+    bricksmash: renderIconBrickSmash,
+    blockstack: renderIconBlockStack,
   };
 
   function getBadgeClass(badge) {
     const key = String(badge || "").toUpperCase();
     if (key === "NEW 3D") return "badge-new3d";
     if (key === "NEW") return "badge-new";
+    if (key === "RETRO") return "badge-retro";
     if (key === "3D") return "badge-3d";
     if (key === "SOON") return "badge-soon";
     return "badge-live";
@@ -2017,7 +2352,21 @@
         showToast("🎁 New game launching soon!");
         return;
       }
-      openTelegramUrl(game.url);
+      let launchUrl = game.url;
+      if (launchUrl.startsWith("https://retro-arcade-pack.vercel.app")) {
+        try {
+          const u = new URL(launchUrl);
+          const tgUid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
+          const qUid = new URLSearchParams(window.location.search).get("uid") || "";
+          let cachedUid = "";
+          try { cachedUid = localStorage.getItem("tz_verified_uid") || ""; } catch (_) {}
+          const uid = tgUid || qUid || cachedUid;
+          if (uid) u.searchParams.set("uid", uid);
+          u.searchParams.set("lobby", window.location.origin + window.location.pathname);
+          launchUrl = u.toString();
+        } catch (_) {}
+      }
+      openTelegramUrl(launchUrl);
     });
 
     const titleEl = document.createElement("span");
