@@ -127,6 +127,20 @@
       ],
     },
     {
+      id: "action-arcade",
+      title: "🎯 Action & Arcade",
+      games: [
+        {
+          title: "Tower Crushers",
+          badge: "NEW",
+          url: "https://tower-crushers.vercel.app?blockId=YOUR_NEW_BLOCK_ID",
+          iconType: "towercrushers",
+          themeColor: "royal",
+          comingSoon: false,
+        },
+      ],
+    },
+    {
       id: "retro-arcade-live",
       title: "🕹️ Retro Arcade",
       games: [
@@ -2286,6 +2300,47 @@
     });
   }
 
+  function renderIconTowerCrushers(c, size) {
+    drawRetroSquircle(c, size, "#6d28d9", "#140628", ["#f472b6", "#9d4edd", "#4c1d95"], (ctx, s) => {
+      // Glowing multiplier gate
+      ctx.save();
+      ctx.strokeStyle = "#ffd166";
+      ctx.fillStyle = "rgba(255, 209, 102, 0.25)";
+      ctx.lineWidth = 4;
+      roundRect(ctx, s * 0.38, s * 0.24, s * 0.24, s * 0.28, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("x50", s * 0.5, s * 0.38);
+
+      // Stone tower on right
+      ctx.fillStyle = "#64748b";
+      roundRect(ctx, s * 0.66, s * 0.44, s * 0.18, s * 0.34, 4);
+      ctx.fill();
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(s * 0.64, s * 0.44);
+      ctx.lineTo(s * 0.75, s * 0.28);
+      ctx.lineTo(s * 0.86, s * 0.44);
+      ctx.closePath();
+      ctx.fill();
+
+      // Red-and-gold rocket
+      ctx.translate(s * 0.26, s * 0.62);
+      ctx.rotate(-0.45);
+      ctx.fillStyle = "#e63946";
+      roundRect(ctx, -16, -7, 28, 14, 4);
+      ctx.fill();
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(-4, -7, 6, 14);
+      ctx.restore();
+    });
+  }
+
   const ICON_RENDERERS = {
     ludo: renderIconLudo,
     snakes: renderIconSnakes,
@@ -2308,6 +2363,7 @@
     bricksmash: renderIconBrickSmash,
     blockstack: renderIconBlockStack,
     pixelringslam: renderIconPixelRingSlam,
+    towercrushers: renderIconTowerCrushers,
   };
 
   function getBadgeClass(badge) {
