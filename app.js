@@ -10,8 +10,9 @@
 
   const CAPTURED_TG_HASH = (() => {
     try {
-      if (window.location.hash && window.location.hash.includes("tgWebAppData")) {
-        return window.location.hash;
+      const rawHash = window.__RAW_TG_HASH__ || window.location.hash || "";
+      if (rawHash && rawHash.includes("tgWebAppData")) {
+        return rawHash;
       }
       const rawInit = sessionStorage.getItem("__telegram__initParams");
       if (rawInit) {
@@ -19,16 +20,21 @@
         if (parsed && parsed.tgWebAppData) {
           const p = new URLSearchParams();
           p.set("tgWebAppData", parsed.tgWebAppData);
-          if (parsed.tgWebAppVersion) p.set("tgWebAppVersion", parsed.tgWebAppVersion);
-          if (parsed.tgWebAppPlatform) p.set("tgWebAppPlatform", parsed.tgWebAppPlatform);
+          p.set("tgWebAppVersion", parsed.tgWebAppVersion || tg?.version || "8.0");
+          p.set("tgWebAppPlatform", parsed.tgWebAppPlatform || tg?.platform || "android");
+          const themeStr = typeof parsed.tgWebAppThemeParams === "string"
+            ? parsed.tgWebAppThemeParams
+            : JSON.stringify(parsed.tgWebAppThemeParams || tg?.themeParams || {});
+          p.set("tgWebAppThemeParams", themeStr);
           return "#" + p.toString();
         }
       }
       if (tg?.initData) {
         const p = new URLSearchParams();
         p.set("tgWebAppData", tg.initData);
-        if (tg.version) p.set("tgWebAppVersion", tg.version);
-        if (tg.platform) p.set("tgWebAppPlatform", tg.platform);
+        p.set("tgWebAppVersion", tg.version || "8.0");
+        p.set("tgWebAppPlatform", tg.platform || "android");
+        p.set("tgWebAppThemeParams", JSON.stringify(tg.themeParams || {}));
         return "#" + p.toString();
       }
     } catch (_) {}

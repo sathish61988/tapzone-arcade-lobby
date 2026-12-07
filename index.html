@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <meta name="theme-color" content="#070a14" />
   <title>TapZone Arcade</title>
+  <script>window.__RAW_TG_HASH__ = window.location.hash || "";</script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <link rel="stylesheet" href="style.css" />
@@ -1205,8 +1206,9 @@
 
       const CAPTURED_TG_HASH = (() => {
         try {
-          if (window.location.hash && window.location.hash.includes("tgWebAppData")) {
-            return window.location.hash;
+          const rawHash = window.__RAW_TG_HASH__ || window.location.hash || "";
+          if (rawHash && rawHash.includes("tgWebAppData")) {
+            return rawHash;
           }
           const rawInit = sessionStorage.getItem("__telegram__initParams");
           if (rawInit) {
@@ -1214,16 +1216,21 @@
             if (parsed && parsed.tgWebAppData) {
               const p = new URLSearchParams();
               p.set("tgWebAppData", parsed.tgWebAppData);
-              if (parsed.tgWebAppVersion) p.set("tgWebAppVersion", parsed.tgWebAppVersion);
-              if (parsed.tgWebAppPlatform) p.set("tgWebAppPlatform", parsed.tgWebAppPlatform);
+              p.set("tgWebAppVersion", parsed.tgWebAppVersion || (tg && tg.version) || "8.0");
+              p.set("tgWebAppPlatform", parsed.tgWebAppPlatform || (tg && tg.platform) || "android");
+              const themeStr = typeof parsed.tgWebAppThemeParams === "string"
+                ? parsed.tgWebAppThemeParams
+                : JSON.stringify(parsed.tgWebAppThemeParams || (tg && tg.themeParams) || {});
+              p.set("tgWebAppThemeParams", themeStr);
               return "#" + p.toString();
             }
           }
           if (tg && tg.initData) {
             const p = new URLSearchParams();
             p.set("tgWebAppData", tg.initData);
-            if (tg.version) p.set("tgWebAppVersion", tg.version);
-            if (tg.platform) p.set("tgWebAppPlatform", tg.platform);
+            p.set("tgWebAppVersion", tg.version || "8.0");
+            p.set("tgWebAppPlatform", tg.platform || "android");
+            p.set("tgWebAppThemeParams", JSON.stringify(tg.themeParams || {}));
             return "#" + p.toString();
           }
         } catch (_) {}
