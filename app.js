@@ -132,8 +132,8 @@
       games: [
         {
           title: "Tower Crushers",
-          badge: "NEW",
-          url: "https://tower-crushers.vercel.app?blockId=YOUR_NEW_BLOCK_ID",
+          badge: "NEW 3D",
+          url: "https://tower-crushers.vercel.app",
           iconType: "towercrushers",
           themeColor: "royal",
           comingSoon: false,
@@ -2300,45 +2300,157 @@
     });
   }
 
-  function renderIconTowerCrushers(c, size) {
-    drawRetroSquircle(c, size, "#6d28d9", "#140628", ["#f472b6", "#9d4edd", "#4c1d95"], (ctx, s) => {
-      // Glowing multiplier gate
-      ctx.save();
-      ctx.strokeStyle = "#ffd166";
-      ctx.fillStyle = "rgba(255, 209, 102, 0.25)";
-      ctx.lineWidth = 4;
-      roundRect(ctx, s * 0.38, s * 0.24, s * 0.24, s * 0.28, 6);
-      ctx.fill();
-      ctx.stroke();
+  function renderIconTowerCrushers(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        // Dusk twilight sky gradient
+        const sky = c.createLinearGradient(x, y, x, y + h);
+        sky.addColorStop(0, "#eb9ac9");
+        sky.addColorStop(0.35, "#7e22ce");
+        sky.addColorStop(0.75, "#3b0764");
+        sky.addColorStop(1, "#140424");
+        c.fillStyle = sky;
+        c.fillRect(x, y, w, h);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 18px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("x50", s * 0.5, s * 0.38);
+        // Volumetric dusk sunbeam glow
+        c.save();
+        const sunG = c.createRadialGradient(x + w * 0.5, y + h * 0.25, 4, x + w * 0.5, y + h * 0.28, w * 0.65);
+        sunG.addColorStop(0, "rgba(255, 236, 179, 0.45)");
+        sunG.addColorStop(0.5, "rgba(244, 114, 182, 0.16)");
+        sunG.addColorStop(1, "rgba(0, 0, 0, 0)");
+        c.fillStyle = sunG;
+        c.fillRect(x, y, w, h);
+        c.restore();
 
-      // Stone tower on right
-      ctx.fillStyle = "#64748b";
-      roundRect(ctx, s * 0.66, s * 0.44, s * 0.18, s * 0.34, 4);
-      ctx.fill();
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.moveTo(s * 0.64, s * 0.44);
-      ctx.lineTo(s * 0.75, s * 0.28);
-      ctx.lineTo(s * 0.86, s * 0.44);
-      ctx.closePath();
-      ctx.fill();
+        // Distant mountain silhouette
+        c.fillStyle = "rgba(59, 7, 100, 0.72)";
+        c.beginPath();
+        c.moveTo(x, y + h * 0.7);
+        c.lineTo(x + w * 0.28, y + h * 0.45);
+        c.lineTo(x + w * 0.55, y + h * 0.58);
+        c.lineTo(x + w * 0.78, y + h * 0.4);
+        c.lineTo(x + w, y + h * 0.62);
+        c.lineTo(x + w, y + h);
+        c.lineTo(x, y + h);
+        c.closePath();
+        c.fill();
 
-      // Red-and-gold rocket
-      ctx.translate(s * 0.26, s * 0.62);
-      ctx.rotate(-0.45);
-      ctx.fillStyle = "#e63946";
-      roundRect(ctx, -16, -7, 28, 14, 4);
-      ctx.fill();
-      ctx.fillStyle = "#ffd166";
-      ctx.fillRect(-4, -7, 6, 14);
-      ctx.restore();
-    });
+        // Glowing violet canyon energy river
+        const riv = c.createLinearGradient(0, y + h - 28, 0, y + h);
+        riv.addColorStop(0, "#c084fc");
+        riv.addColorStop(1, "#4c1d95");
+        c.fillStyle = riv;
+        c.fillRect(x, y + h - 26, w, 26);
+
+        // Left & right twilight purple cliffs + bridge
+        c.fillStyle = "#17072b";
+        c.beginPath();
+        c.moveTo(x, y + h * 0.52);
+        c.lineTo(x + w * 0.34, y + h * 0.68);
+        c.lineTo(x + w * 0.34, y + h);
+        c.lineTo(x, y + h);
+        c.closePath();
+        c.fill();
+
+        c.beginPath();
+        c.moveTo(x + w, y + h * 0.54);
+        c.lineTo(x + w * 0.66, y + h * 0.68);
+        c.lineTo(x + w * 0.66, y + h);
+        c.lineTo(x + w, y + h);
+        c.closePath();
+        c.fill();
+
+        c.fillStyle = "#7c5836";
+        c.fillRect(x + w * 0.32, y + h * 0.68, w * 0.36, 7);
+
+        // 3D Extruded Stone-and-Gold Fortress Tower with Crimson Spire (Right)
+        const tx = x + w * 0.69;
+        const ty = y + h * 0.42;
+        const tw = w * 0.22;
+        const th = h * 0.26;
+        // 3D side extrusion
+        c.fillStyle = "#334155";
+        c.fillRect(tx + tw, ty - 4, 6, th);
+        // Front stone-and-gold tower
+        const tGrad = c.createLinearGradient(tx, ty, tx, ty + th);
+        tGrad.addColorStop(0, "#cbd5e1");
+        tGrad.addColorStop(1, "#475569");
+        c.fillStyle = tGrad;
+        roundRect(c, tx, ty, tw, th, 3);
+        c.fill();
+        c.fillStyle = "#fbbf24";
+        c.fillRect(tx + 2, ty + 3, tw - 4, 4);
+        // 3D Faceted Crimson Spire
+        c.fillStyle = "#ef4444";
+        c.beginPath();
+        c.moveTo(tx - 3, ty);
+        c.lineTo(tx + tw * 0.5, ty - 24);
+        c.lineTo(tx + tw * 0.5, ty);
+        c.closePath();
+        c.fill();
+        c.fillStyle = "#991b1b";
+        c.beginPath();
+        c.moveTo(tx + tw * 0.5, ty - 24);
+        c.lineTo(tx + tw + 3, ty);
+        c.lineTo(tx + tw * 0.5, ty);
+        c.closePath();
+        c.fill();
+
+        // Glowing 3D Beveled Glass Multiplier Gates ("x40" & "x10")
+        const drawGate3D = (gx, gy, gw, gh, label, col, glow) => {
+          c.save();
+          c.shadowColor = glow;
+          c.shadowBlur = 12;
+          c.fillStyle = "#1e293b";
+          roundRect(c, gx - 2, gy - 2, gw + 4, gh + 4, 7);
+          c.fill();
+          c.fillStyle = col + "44";
+          c.strokeStyle = col;
+          c.lineWidth = 2.2;
+          roundRect(c, gx, gy, gw, gh, 5);
+          c.fill();
+          c.stroke();
+          c.shadowBlur = 0;
+          c.font = "900 15px system-ui, sans-serif";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.lineWidth = 3;
+          c.strokeStyle = "#ffffff";
+          c.strokeText(label, gx + gw * 0.5, gy + gh * 0.5 + 1);
+          c.fillStyle = glow;
+          c.fillText(label, gx + gw * 0.5, gy + gh * 0.5 + 1);
+          c.restore();
+        };
+
+        drawGate3D(x + w * 0.34, y + h * 0.16, 46, 30, "x40", "#4ade80", "#16a34a");
+        drawGate3D(x + w * 0.37, y + h * 0.39, 44, 28, "x10", "#38bdf8", "#0284c7");
+
+        // 3D Metallic Gold-and-Steel Cannon (Left)
+        c.save();
+        const cx = x + w * 0.2;
+        const cy = y + h * 0.63;
+        c.fillStyle = "#0f172a";
+        roundRect(c, cx - 14, cy + 2, 28, 9, 4);
+        c.fill();
+        c.translate(cx, cy);
+        c.rotate(-0.55);
+        const barGrad = c.createLinearGradient(0, -6, 0, 6);
+        barGrad.addColorStop(0, "#e2e8f0");
+        barGrad.addColorStop(0.5, "#64748b");
+        barGrad.addColorStop(1, "#1e293b");
+        c.fillStyle = barGrad;
+        roundRect(c, -6, -6, 30, 12, 4);
+        c.fill();
+        c.fillStyle = "#fbbf24";
+        c.fillRect(18, -7, 6, 14);
+        c.restore();
+      },
+      ["#fde68a", "#9d4edd", "#3b0764"]
+    );
   }
 
   const ICON_RENDERERS = {
@@ -2490,6 +2602,10 @@
       if (!launchUrl.startsWith("https://t.me/")) {
         try {
           const u = new URL(launchUrl);
+          const bId = u.searchParams.get("blockId");
+          if (bId === "YOUR_NEW_BLOCK_ID" || bId === "REPLACE_WITH_REAL_BLOCK_ID") {
+            u.searchParams.delete("blockId");
+          }
           const searchParams = new URLSearchParams(window.location.search);
           const tgUid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
           const qUid = searchParams.get("uid") || "";
@@ -2524,6 +2640,10 @@
     for (const cat of GAMES_CATALOG) {
       const section = document.createElement("div");
       section.className = "catalog-category";
+      section.dataset.categoryId = cat.id;
+      if (cat.id === "retro-arcade-live" || cat.id === "retro-arcade") {
+        section.style.display = "none";
+      }
 
       const header = document.createElement("div");
       header.className = "catalog-header";

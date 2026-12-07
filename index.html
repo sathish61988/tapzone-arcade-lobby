@@ -2141,7 +2141,7 @@
         "8-Ball Pool": "https://8-ball-pool-omega.vercel.app/",
         "Blitz Chess": "https://blitz-chess.vercel.app/",
         "Pixel Ring Slam": "https://pixel-ring-slam.vercel.app",
-        "Tower Crushers": "https://tower-crushers.vercel.app?blockId=YOUR_NEW_BLOCK_ID"
+        "Tower Crushers": "https://tower-crushers.vercel.app"
       };
 
       function withLaunchParams(rawUrl) {
@@ -2150,6 +2150,10 @@
         const isTgLink = String(rawUrl || "").startsWith("https://t.me/");
         try {
           const u = new URL(rawUrl);
+          const bId = u.searchParams.get("blockId");
+          if (bId === "YOUR_NEW_BLOCK_ID" || bId === "REPLACE_WITH_REAL_BLOCK_ID") {
+            u.searchParams.delete("blockId");
+          }
           u.searchParams.set("uid", userId);
           if (qCoins !== null) u.searchParams.set("coins", qCoins);
           u.searchParams.set("lobby", lobbyUrl);
