@@ -20,7 +20,11 @@
     "Sweet Block Blast": "64076",
     "Screw Jam": "64076",
     "Tower Crushers": "63871",
+    "bastion-breakers": "YOUR_BASTION_BLOCK_ID",
   };
+  GAME_BLOCK_IDS["Bastion Breakers"] = /^\d+$/.test(GAME_BLOCK_IDS["bastion-breakers"])
+    ? GAME_BLOCK_IDS["bastion-breakers"]
+    : "63871";
   window.TAPZONE_GAME_BLOCK_IDS = GAME_BLOCK_IDS;
 
   const CAPTURED_TG_HASH = (() => {
@@ -158,6 +162,14 @@
           url: "https://tower-crushers.vercel.app",
           iconType: "towercrushers",
           themeColor: "royal",
+          comingSoon: false,
+        },
+        {
+          title: "Bastion Breakers",
+          badge: "NEW 3D",
+          url: "https://bastion-breakers.vercel.app",
+          iconType: "bastionbreakers",
+          themeColor: "emerald",
           comingSoon: false,
         },
       ],
@@ -2475,6 +2487,169 @@
     );
   }
 
+  function renderIconBastionBreakers(ctx, size) {
+    drawSquircleBase(
+      ctx,
+      size,
+      14,
+      36,
+      (c, x, y, w, h) => {
+        // Lush sunlit valley sky
+        const sky = c.createLinearGradient(x, y, x, y + h);
+        sky.addColorStop(0, "#1d4ed8");
+        sky.addColorStop(0.45, "#38bdf8");
+        sky.addColorStop(1, "#bbf7d0");
+        c.fillStyle = sky;
+        c.fillRect(x, y, w, h);
+
+        // Distant misty mountain range
+        c.fillStyle = "rgba(30, 58, 138, 0.35)";
+        c.beginPath();
+        c.moveTo(x, y + h * 0.65);
+        c.lineTo(x + w * 0.25, y + h * 0.38);
+        c.lineTo(x + w * 0.52, y + h * 0.54);
+        c.lineTo(x + w * 0.8, y + h * 0.34);
+        c.lineTo(x + w, y + h * 0.58);
+        c.lineTo(x + w, y + h);
+        c.lineTo(x, y + h);
+        c.closePath();
+        c.fill();
+
+        // Deep central canyon chasm
+        c.fillStyle = "#14532d";
+        c.fillRect(x, y + h * 0.72, w, h * 0.28);
+
+        // Left & right steep green cliffs
+        const cliffGrad = c.createLinearGradient(0, y + h * 0.5, 0, y + h);
+        cliffGrad.addColorStop(0, "#4ade80");
+        cliffGrad.addColorStop(0.25, "#16a34a");
+        cliffGrad.addColorStop(1, "#1e293b");
+        c.fillStyle = cliffGrad;
+        c.beginPath();
+        c.moveTo(x, y + h * 0.56);
+        c.lineTo(x + w * 0.44, y + h * 0.64);
+        c.lineTo(x + w * 0.52, y + h);
+        c.lineTo(x, y + h);
+        c.closePath();
+        c.fill();
+
+        c.beginPath();
+        c.moveTo(x + w, y + h * 0.52);
+        c.lineTo(x + w * 0.76, y + h * 0.66);
+        c.lineTo(x + w * 0.72, y + h);
+        c.lineTo(x + w, y + h);
+        c.closePath();
+        c.fill();
+
+        // Tank-Tread Stone Twin-Spire Castle on Left Green Cliff
+        const cx = x + w * 0.23;
+        const cy = y + h * 0.61;
+        // Caterpillar tank treads
+        c.fillStyle = "#0f172a";
+        roundRect(c, cx - 22, cy - 7, 44, 11, 5);
+        c.fill();
+        c.strokeStyle = "#64748b";
+        c.lineWidth = 1.5;
+        c.stroke();
+        c.fillStyle = "#94a3b8";
+        [-14, -4, 6, 16].forEach((wx) => {
+          c.beginPath();
+          c.arc(cx + wx, cy - 1.5, 2.5, 0, Math.PI * 2);
+          c.fill();
+        });
+
+        // Stone masonry hull & twin spires
+        const stoneGrad = c.createLinearGradient(cx - 18, cy - 36, cx + 18, cy - 7);
+        stoneGrad.addColorStop(0, "#e2e8f0");
+        stoneGrad.addColorStop(1, "#64748b");
+        c.fillStyle = stoneGrad;
+        roundRect(c, cx - 18, cy - 26, 36, 20, 3);
+        c.fill();
+        roundRect(c, cx - 18, cy - 39, 13, 18, 2);
+        c.fill();
+        roundRect(c, cx + 5, cy - 39, 13, 18, 2);
+        c.fill();
+
+        // Arched timber door
+        c.fillStyle = "#78350f";
+        roundRect(c, cx - 5, cy - 16, 10, 10, [5, 5, 0, 0]);
+        c.fill();
+
+        // Twin emerald shingled roofs
+        const drawSpire = (sx, sy) => {
+          c.fillStyle = "#10b981";
+          c.beginPath();
+          c.moveTo(sx - 8, sy);
+          c.lineTo(sx, sy - 14);
+          c.lineTo(sx + 8, sy);
+          c.closePath();
+          c.fill();
+          c.strokeStyle = "#064e3b";
+          c.lineWidth = 1.2;
+          c.stroke();
+        };
+        drawSpire(cx - 11.5, cy - 39);
+        drawSpire(cx + 11.5, cy - 39);
+
+        // Glowing Canyon Multiplier Gates ("x20" gold & "x50" green)
+        const drawGate = (gx, gy, gw, gh, label, col, glow) => {
+          c.save();
+          c.shadowColor = glow;
+          c.shadowBlur = 10;
+          c.fillStyle = "#0f172a";
+          roundRect(c, gx - 2, gy - 2, gw + 4, gh + 4, 6);
+          c.fill();
+          c.fillStyle = col + "44";
+          c.strokeStyle = col;
+          c.lineWidth = 2;
+          roundRect(c, gx, gy, gw, gh, 4);
+          c.fill();
+          c.stroke();
+          c.shadowBlur = 0;
+          c.font = "900 13px system-ui, sans-serif";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.lineWidth = 2.6;
+          c.strokeStyle = "#0f172a";
+          c.strokeText(label, gx + gw * 0.5, gy + gh * 0.5 + 1);
+          c.fillStyle = col;
+          c.fillText(label, gx + gw * 0.5, gy + gh * 0.5 + 1);
+          c.restore();
+        };
+
+        drawGate(x + w * 0.52, y + h * 0.16, 40, 26, "x20", "#facc15", "#eab308");
+        drawGate(x + w * 0.56, y + h * 0.45, 40, 26, "x50", "#4ade80", "#16a34a");
+
+        // Blue Rocket Swarm arcing through the gates
+        const rockets = [
+          { rx: x + w * 0.42, ry: y + h * 0.34, ang: -0.45 },
+          { rx: x + w * 0.66, ry: y + h * 0.28, ang: 0.15 },
+          { rx: x + w * 0.78, ry: y + h * 0.36, ang: 0.35 },
+          { rx: x + w * 0.72, ry: y + h * 0.48, ang: 0.28 },
+          { rx: x + w * 0.85, ry: y + h * 0.44, ang: 0.42 },
+        ];
+        rockets.forEach((rk) => {
+          c.save();
+          c.translate(rk.rx, rk.ry);
+          c.rotate(rk.ang);
+          c.strokeStyle = "#38bdf8";
+          c.lineWidth = 3;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(-14, 0);
+          c.lineTo(0, 0);
+          c.stroke();
+          c.fillStyle = "#e0f2fe";
+          c.beginPath();
+          c.arc(2, 0, 2.6, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        });
+      },
+      ["#bae6fd", "#0284c7", "#064e3b"]
+    );
+  }
+
   const ICON_RENDERERS = {
     ludo: renderIconLudo,
     snakes: renderIconSnakes,
@@ -2498,6 +2673,7 @@
     blockstack: renderIconBlockStack,
     pixelringslam: renderIconPixelRingSlam,
     towercrushers: renderIconTowerCrushers,
+    bastionbreakers: renderIconBastionBreakers,
   };
 
   function getBadgeClass(badge) {
