@@ -8,10 +8,26 @@
     tg?.setBackgroundColor?.("#060913");
   } catch (_) {}
 
+  const GAME_BLOCK_IDS = {
+    "Water Sort 3D": "64076",
+    "Ludo Express": "64076",
+    "Snakes & Ladders": "64076",
+    "Carrom Disc Pool": "64076",
+    "8-Ball Pool": "64076",
+    "Blitz Chess": "64076",
+    "Neon Pipe Flow": "64076",
+    "River Rush": "64076",
+    "Sweet Block Blast": "64076",
+    "Screw Jam": "64076",
+    "Tower Crushers": "63871",
+  };
+  window.TAPZONE_GAME_BLOCK_IDS = GAME_BLOCK_IDS;
+
   const CAPTURED_TG_HASH = (() => {
     try {
-      const rawHash = window.__RAW_TG_HASH__ || window.location.hash || "";
+      const rawHash = window.__RAW_TG_HASH__ || window.location.hash || sessionStorage.getItem("tz_tg_hash") || "";
       if (rawHash && rawHash.includes("tgWebAppData")) {
+        try { sessionStorage.setItem("tz_tg_hash", rawHash); } catch (_) {}
         return rawHash;
       }
       const rawInit = sessionStorage.getItem("__telegram__initParams");
@@ -2608,9 +2624,13 @@
       if (!launchUrl.startsWith("https://t.me/")) {
         try {
           const u = new URL(launchUrl);
-          const bId = u.searchParams.get("blockId");
-          if (bId === "YOUR_NEW_BLOCK_ID" || bId === "REPLACE_WITH_REAL_BLOCK_ID") {
+          const bId = (u.searchParams.get("blockId") || "").trim();
+          if (!/^\d+$/.test(bId)) {
             u.searchParams.delete("blockId");
+            const mappedBlockId = GAME_BLOCK_IDS[game.title];
+            if (mappedBlockId && /^\d+$/.test(mappedBlockId)) {
+              u.searchParams.set("blockId", mappedBlockId);
+            }
           }
           const searchParams = new URLSearchParams(window.location.search);
           const tgUid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
