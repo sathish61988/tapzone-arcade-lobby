@@ -1,18 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script id="__tg_lp_guard__">
+    (function () {
+      function normalizeThemeParams(tp) {
+        if (typeof tp === "string" && tp.trim()) {
+          try { JSON.parse(tp); return tp; } catch (_) {}
+        }
+        if (tp && typeof tp === "object") {
+          try { return JSON.stringify(tp); } catch (_) {}
+        }
+        return "{}";
+      }
+      function buildNormalizedHash() {
+        try {
+          if (typeof window.__RAW_TG_HASH__ !== "string") {
+            window.__RAW_TG_HASH__ = window.location.hash || "";
+          }
+          var h =
+            window.__RAW_TG_HASH__ ||
+            window.location.hash ||
+            sessionStorage.getItem("tz_full_tg_hash") ||
+            localStorage.getItem("tz_full_tg_hash") ||
+            sessionStorage.getItem("tz_tg_hash") ||
+            "";
+          var p = new URLSearchParams(h.charAt(0) === "#" ? h.slice(1) : h);
+          var raw = sessionStorage.getItem("__telegram__initParams");
+          var s = raw ? JSON.parse(raw) : null;
+          if (!p.get("tgWebAppData") && s && s.tgWebAppData) {
+            p.set("tgWebAppData", s.tgWebAppData);
+          }
+          if (p.get("tgWebAppData")) {
+            if (!p.get("tgWebAppVersion")) p.set("tgWebAppVersion", (s && s.tgWebAppVersion) || "8.0");
+            if (!p.get("tgWebAppPlatform")) p.set("tgWebAppPlatform", (s && s.tgWebAppPlatform) || "android");
+            p.set("tgWebAppThemeParams", normalizeThemeParams(p.get("tgWebAppThemeParams") || (s && s.tgWebAppThemeParams)));
+            var nextHash = "#" + p.toString();
+            try { sessionStorage.setItem("tz_full_tg_hash", nextHash); } catch (_) {}
+            try { localStorage.setItem("tz_full_tg_hash", nextHash); } catch (_) {}
+            try { sessionStorage.setItem("tz_tg_hash", nextHash); } catch (_) {}
+            if (nextHash !== window.location.hash) {
+              history.replaceState(null, "", window.location.pathname + window.location.search + nextHash);
+            }
+            return nextHash;
+          }
+        } catch (_) {}
+        return "";
+      }
+      window.__TZ_GET_FULL_TG_HASH__ = buildNormalizedHash;
+      buildNormalizedHash();
+    })();
+  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <meta name="theme-color" content="#070a14" />
   <title>TapZone Arcade</title>
-  <script>
-    window.__RAW_TG_HASH__ = window.location.hash || "";
-    try {
-      if (window.__RAW_TG_HASH__.includes("tgWebAppData")) {
-        sessionStorage.setItem("tz_tg_hash", window.__RAW_TG_HASH__);
-      }
-    } catch (_) {}
-  </script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <link rel="stylesheet" href="style.css" />
@@ -1213,25 +1254,26 @@
 
       const CAPTURED_TG_HASH = (() => {
         try {
-          const rawHash = window.__RAW_TG_HASH__ || window.location.hash || sessionStorage.getItem("tz_tg_hash") || "";
-          if (rawHash && rawHash.includes("tgWebAppData")) {
-            try { sessionStorage.setItem("tz_tg_hash", rawHash); } catch (_) {}
-            return rawHash;
+          if (typeof window.__TZ_GET_FULL_TG_HASH__ === "function") {
+            const norm = window.__TZ_GET_FULL_TG_HASH__();
+            if (norm) return norm;
           }
-          const rawInit = sessionStorage.getItem("__telegram__initParams");
-          if (rawInit) {
-            const parsed = JSON.parse(rawInit);
-            if (parsed && parsed.tgWebAppData) {
-              const p = new URLSearchParams();
-              p.set("tgWebAppData", parsed.tgWebAppData);
-              p.set("tgWebAppVersion", parsed.tgWebAppVersion || (tg && tg.version) || "8.0");
-              p.set("tgWebAppPlatform", parsed.tgWebAppPlatform || (tg && tg.platform) || "android");
-              const themeStr = typeof parsed.tgWebAppThemeParams === "string"
-                ? parsed.tgWebAppThemeParams
-                : JSON.stringify(parsed.tgWebAppThemeParams || (tg && tg.themeParams) || {});
-              p.set("tgWebAppThemeParams", themeStr);
-              return "#" + p.toString();
-            }
+          const rawHash =
+            window.__RAW_TG_HASH__ ||
+            window.location.hash ||
+            sessionStorage.getItem("tz_full_tg_hash") ||
+            localStorage.getItem("tz_full_tg_hash") ||
+            sessionStorage.getItem("tz_tg_hash") ||
+            "";
+          if (rawHash && rawHash.includes("tgWebAppData")) {
+            const p = new URLSearchParams(rawHash.charAt(0) === "#" ? rawHash.slice(1) : rawHash);
+            if (!p.get("tgWebAppVersion")) p.set("tgWebAppVersion", (tg && tg.version) || "8.0");
+            if (!p.get("tgWebAppPlatform")) p.set("tgWebAppPlatform", (tg && tg.platform) || "android");
+            if (!p.get("tgWebAppThemeParams")) p.set("tgWebAppThemeParams", JSON.stringify((tg && tg.themeParams) || {}));
+            const full = "#" + p.toString();
+            try { sessionStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+            try { localStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+            return full;
           }
           if (tg && tg.initData) {
             const p = new URLSearchParams();
@@ -1239,7 +1281,10 @@
             p.set("tgWebAppVersion", tg.version || "8.0");
             p.set("tgWebAppPlatform", tg.platform || "android");
             p.set("tgWebAppThemeParams", JSON.stringify(tg.themeParams || {}));
-            return "#" + p.toString();
+            const full = "#" + p.toString();
+            try { sessionStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+            try { localStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+            return full;
           }
         } catch (_) {}
         return "";
@@ -2161,19 +2206,18 @@
       };
 
       function withLaunchParams(rawUrl, gameTitle) {
+        const mapped = window.TAPZONE_GAME_BLOCK_IDS && gameTitle && window.TAPZONE_GAME_BLOCK_IDS[gameTitle];
+        if (typeof window.buildGameLaunchUrl === "function") {
+          return window.buildGameLaunchUrl(rawUrl, mapped);
+        }
         const lobbyUrl = window.location.href.split("#")[0];
         const qCoins = new URLSearchParams(window.location.search).get("coins");
         const isTgLink = String(rawUrl || "").startsWith("https://t.me/");
         try {
           const u = new URL(rawUrl);
           const bId = (u.searchParams.get("blockId") || "").trim();
-          if (!/^\d+$/.test(bId)) {
-            u.searchParams.delete("blockId");
-            const mapped = window.TAPZONE_GAME_BLOCK_IDS && gameTitle && window.TAPZONE_GAME_BLOCK_IDS[gameTitle];
-            if (mapped && /^\d+$/.test(mapped)) {
-              u.searchParams.set("blockId", mapped);
-            }
-          }
+          const finalBlock = /^\d+$/.test(bId) ? bId : (/^\d+$/.test(String(mapped || "")) ? String(mapped) : "64076");
+          u.searchParams.set("blockId", finalBlock);
           u.searchParams.set("uid", userId);
           if (qCoins !== null) u.searchParams.set("coins", qCoins);
           u.searchParams.set("lobby", lobbyUrl);

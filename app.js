@@ -8,6 +8,7 @@
     tg?.setBackgroundColor?.("#060913");
   } catch (_) {}
 
+  const DEFAULT_BLOCK_ID = "64076";
   const GAME_BLOCK_IDS = {
     "Water Sort 3D": "64076",
     "Ludo Express": "64076",
@@ -19,20 +20,36 @@
     "River Rush": "64076",
     "Sweet Block Blast": "64076",
     "Screw Jam": "64076",
-    "Tower Crushers": "63871",
+    "Tower Crushers": "64076",
     "bastion-breakers": "YOUR_BASTION_BLOCK_ID",
   };
   GAME_BLOCK_IDS["Bastion Breakers"] = /^\d+$/.test(GAME_BLOCK_IDS["bastion-breakers"])
     ? GAME_BLOCK_IDS["bastion-breakers"]
-    : "63871";
+    : DEFAULT_BLOCK_ID;
   window.TAPZONE_GAME_BLOCK_IDS = GAME_BLOCK_IDS;
 
   const CAPTURED_TG_HASH = (() => {
     try {
-      const rawHash = window.__RAW_TG_HASH__ || window.location.hash || sessionStorage.getItem("tz_tg_hash") || "";
+      if (typeof window.__TZ_GET_FULL_TG_HASH__ === "function") {
+        const norm = window.__TZ_GET_FULL_TG_HASH__();
+        if (norm) return norm;
+      }
+      const rawHash =
+        window.__RAW_TG_HASH__ ||
+        window.location.hash ||
+        sessionStorage.getItem("tz_full_tg_hash") ||
+        localStorage.getItem("tz_full_tg_hash") ||
+        sessionStorage.getItem("tz_tg_hash") ||
+        "";
       if (rawHash && rawHash.includes("tgWebAppData")) {
-        try { sessionStorage.setItem("tz_tg_hash", rawHash); } catch (_) {}
-        return rawHash;
+        const p = new URLSearchParams(rawHash.charAt(0) === "#" ? rawHash.slice(1) : rawHash);
+        if (!p.get("tgWebAppVersion")) p.set("tgWebAppVersion", tg?.version || "8.0");
+        if (!p.get("tgWebAppPlatform")) p.set("tgWebAppPlatform", tg?.platform || "android");
+        if (!p.get("tgWebAppThemeParams")) p.set("tgWebAppThemeParams", JSON.stringify(tg?.themeParams || {}));
+        const full = "#" + p.toString();
+        try { sessionStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+        try { localStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+        return full;
       }
       const rawInit = sessionStorage.getItem("__telegram__initParams");
       if (rawInit) {
@@ -46,7 +63,10 @@
             ? parsed.tgWebAppThemeParams
             : JSON.stringify(parsed.tgWebAppThemeParams || tg?.themeParams || {});
           p.set("tgWebAppThemeParams", themeStr);
-          return "#" + p.toString();
+          const full = "#" + p.toString();
+          try { sessionStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+          try { localStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+          return full;
         }
       }
       if (tg?.initData) {
@@ -55,11 +75,42 @@
         p.set("tgWebAppVersion", tg.version || "8.0");
         p.set("tgWebAppPlatform", tg.platform || "android");
         p.set("tgWebAppThemeParams", JSON.stringify(tg.themeParams || {}));
-        return "#" + p.toString();
+        const full = "#" + p.toString();
+        try { sessionStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+        try { localStorage.setItem("tz_full_tg_hash", full); } catch (_) {}
+        return full;
       }
     } catch (_) {}
     return "";
   })();
+
+  function buildGameLaunchUrl(baseUrl, blockId) {
+    if (!baseUrl || String(baseUrl).startsWith("https://t.me/")) return baseUrl;
+    try {
+      const u = new URL(baseUrl);
+      const existingBId = (u.searchParams.get("blockId") || "").trim();
+      const cand = /^\d+$/.test(existingBId)
+        ? existingBId
+        : (/^\d+$/.test(String(blockId || "").trim()) ? String(blockId).trim() : DEFAULT_BLOCK_ID);
+      u.searchParams.set("blockId", cand);
+      const searchParams = new URLSearchParams(window.location.search);
+      const tgUid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
+      const qUid = searchParams.get("uid") || "";
+      const qCoins = searchParams.get("coins");
+      let cachedUid = "";
+      try { cachedUid = localStorage.getItem("tz_verified_uid") || ""; } catch (_) {}
+      const uid = tgUid || qUid || cachedUid;
+      if (uid) u.searchParams.set("uid", uid);
+      if (qCoins !== null) u.searchParams.set("coins", qCoins);
+      u.searchParams.set("lobby", window.location.origin + window.location.pathname);
+      const fullHash = (typeof window.__TZ_GET_FULL_TG_HASH__ === "function" && window.__TZ_GET_FULL_TG_HASH__()) || CAPTURED_TG_HASH;
+      if (fullHash) u.hash = fullHash;
+      return u.toString();
+    } catch (_) {
+      return baseUrl;
+    }
+  }
+  window.buildGameLaunchUrl = buildGameLaunchUrl;
 
   const GAMES_CATALOG = [
     {
@@ -2796,32 +2847,7 @@
         showToast("🎁 New game launching soon!");
         return;
       }
-      let launchUrl = game.url;
-      if (!launchUrl.startsWith("https://t.me/")) {
-        try {
-          const u = new URL(launchUrl);
-          const bId = (u.searchParams.get("blockId") || "").trim();
-          if (!/^\d+$/.test(bId)) {
-            u.searchParams.delete("blockId");
-            const mappedBlockId = GAME_BLOCK_IDS[game.title];
-            if (mappedBlockId && /^\d+$/.test(mappedBlockId)) {
-              u.searchParams.set("blockId", mappedBlockId);
-            }
-          }
-          const searchParams = new URLSearchParams(window.location.search);
-          const tgUid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
-          const qUid = searchParams.get("uid") || "";
-          const qCoins = searchParams.get("coins");
-          let cachedUid = "";
-          try { cachedUid = localStorage.getItem("tz_verified_uid") || ""; } catch (_) {}
-          const uid = tgUid || qUid || cachedUid;
-          if (uid) u.searchParams.set("uid", uid);
-          if (qCoins !== null) u.searchParams.set("coins", qCoins);
-          u.searchParams.set("lobby", window.location.origin + window.location.pathname);
-          if (CAPTURED_TG_HASH) u.hash = CAPTURED_TG_HASH;
-          launchUrl = u.toString();
-        } catch (_) {}
-      }
+      const launchUrl = buildGameLaunchUrl(game.url, GAME_BLOCK_IDS[game.title]);
       openTelegramUrl(launchUrl);
     });
 
