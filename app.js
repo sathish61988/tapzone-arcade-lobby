@@ -18,6 +18,7 @@
     "Blitz Chess": "64076",
     "Neon Pipe Flow": "64076",
     "River Rush": "64076",
+    "river-rush": "64076",
     "Sweet Block Blast": "64076",
     "Screw Jam": "64076",
     "Tower Crushers": "64076",
@@ -237,8 +238,8 @@
         },
         {
           title: "River Rush",
-          badge: "3D",
-          url: "https://river-rush.vercel.app",
+          badge: "3D TILT",
+          url: "https://river-rush-seven.vercel.app",
           iconType: "river",
           themeColor: "magenta",
           comingSoon: false,
@@ -354,7 +355,7 @@
     const key = String(badge || "").toUpperCase();
     if (key === "NEW 3D") return "badge-new3d";
     if (key === "NEW") return "badge-new";
-    if (key === "3D") return "badge-3d";
+    if (key === "3D" || key === "3D TILT") return "badge-3d";
     if (key === "SOON") return "badge-soon";
     return "badge-live";
   }
@@ -2925,7 +2926,7 @@
     if (key === "NEW 3D") return "badge-new3d";
     if (key === "NEW") return "badge-new";
     if (key === "RETRO") return "badge-retro";
-    if (key === "3D") return "badge-3d";
+    if (key === "3D" || key === "3D TILT") return "badge-3d";
     if (key === "SOON") return "badge-soon";
     return "badge-live";
   }
