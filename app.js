@@ -94,13 +94,25 @@
         : (/^\d+$/.test(String(blockId || "").trim()) ? String(blockId).trim() : DEFAULT_BLOCK_ID);
       u.searchParams.set("blockId", cand);
       const searchParams = new URLSearchParams(window.location.search);
-      const tgUid = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
+      const tgUser = tg?.initDataUnsafe?.user;
+      const tgUid = tgUser?.id ? String(tgUser.id) : "";
       const qUid = searchParams.get("uid") || "";
       const qCoins = searchParams.get("coins");
       let cachedUid = "";
       try { cachedUid = localStorage.getItem("tz_verified_uid") || ""; } catch (_) {}
       const uid = tgUid || qUid || cachedUid;
       if (uid) u.searchParams.set("uid", uid);
+      const tgFirstName = tgUser?.first_name ? String(tgUser.first_name).trim() : "";
+      let savedName = "";
+      try { savedName = (localStorage.getItem("tz_verified_name") || "").trim(); } catch (_) {}
+      const qUname = (searchParams.get("uname") || "").trim();
+      const uname =
+        tgFirstName ||
+        (savedName && savedName !== "Explorer" ? savedName : "") ||
+        qUname ||
+        tgUser?.username ||
+        "Player";
+      u.searchParams.set("uname", uname.slice(0, 32));
       if (qCoins !== null) u.searchParams.set("coins", qCoins);
       u.searchParams.set("lobby", window.location.origin + window.location.pathname);
       const fullHash = (typeof window.__TZ_GET_FULL_TG_HASH__ === "function" && window.__TZ_GET_FULL_TG_HASH__()) || CAPTURED_TG_HASH;
@@ -3495,21 +3507,6 @@
         });
 
         const top10 = rows.slice(0, 10);
-        if (tickerTrack) {
-          const winners = rows.filter((r) => r.wallet > 0).slice(0, 8);
-          const gamesList = ["Ludo Express", "8-Ball Pool", "Blitz Chess", "Carrom Disc Pool"];
-          const liveItems = winners.map(
-            (r, idx) => `🏆 ${escapeHtml(r.name)} won ₹${r.wallet.toFixed(2)} in ${gamesList[idx % gamesList.length]}`
-          );
-          const fallbackItems = [
-            "🏆 Karthika won ₹0.75 in Ludo Express",
-            "⚡ Arun won ₹0.75 in 8-Ball Pool",
-            "♟️ Rahul won ₹0.75 in Blitz Chess",
-            "🎯 Divya won ₹0.45 in Carrom Disc Pool",
-          ];
-          const items = liveItems.length > 0 ? [...liveItems, ...fallbackItems.slice(0, 2)] : fallbackItems;
-          tickerTrack.innerHTML = `<span>${items.join("  •  ")}</span>`;
-        }
 
         if (lbList) {
           if (top10.length === 0) {
@@ -3565,6 +3562,88 @@
         if (myRankCoins) myRankCoins.textContent = `${Math.floor(currentCoins).toLocaleString("en-IN")} 🪙`;
       },
     };
+
+    const FALLBACK_TICKER_WINNERS = [
+      "🏆 Karthika won ₹0.75 in Ludo Express",
+      "⚡ Arun won ₹0.75 in 8-Ball Pool",
+      "♟️ Rahul won ₹0.75 in Blitz Chess",
+      "🎯 Divya won ₹0.45 in Carrom Disc Pool",
+      "💧 Sneha won +50 🪙 in Water Sort 3D",
+      "🏰 Vikram won +60 🪙 in Bastion Breakers",
+      "🗼 Ananya won +55 🪙 in Tower Crushers",
+      "🐍 Rohan won +40 🪙 in Snakes & Ladders",
+      "🍬 Priya won +45 🪙 in Sweet Block Blast",
+      "🔩 Kiran won +50 🪙 in Screw Jam",
+      "🔌 Meera won +35 🪙 in Neon Pipe Flow",
+      "🚤 Aditya won +50 🪙 in River Rush",
+    ];
+
+    async function refreshLiveWinners() {
+      if (!tickerTrack) return;
+      try {
+        const res = await fetch(
+          "https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/winners.json?orderBy=%22$key%22&limitToLast=15",
+          { cache: "no-store" }
+        );
+        if (!res.ok) throw new Error("Winners fetch failed");
+        const raw = (await res.json()) || {};
+        const entries = [];
+        for (const [key, entry] of Object.entries(raw)) {
+          if (!entry || typeof entry !== "object") continue;
+          const name = String(entry.name || "").trim().slice(0, 24);
+          const game = String(entry.game || "").trim().slice(0, 32);
+          const reward = String(entry.reward || "").trim().slice(0, 24);
+          if (!name || !game || !reward) continue;
+          entries.push({
+            key,
+            name,
+            game,
+            reward,
+            ts: Number(entry.ts || 0) || 0,
+          });
+        }
+        entries.sort((a, b) => {
+          if (b.ts !== a.ts) return b.ts - a.ts;
+          return b.key < a.key ? -1 : b.key > a.key ? 1 : 0;
+        });
+
+        const realItems = entries.map(
+          (e) => `🏆 ${escapeHtml(e.name)} won ${escapeHtml(e.reward)} in ${escapeHtml(e.game)}`
+        );
+        const targetCount = 14;
+        const combined = [];
+        for (const item of realItems) {
+          if (combined.length >= 15) break;
+          if (combined[combined.length - 1] !== item) {
+            combined.push(item);
+          }
+        }
+        for (const fb of FALLBACK_TICKER_WINNERS) {
+          if (combined.length >= targetCount) break;
+          if (combined[combined.length - 1] !== fb) {
+            combined.push(fb);
+          }
+        }
+        const items = combined.length > 0 ? combined : FALLBACK_TICKER_WINNERS;
+        const nextHtml = `<span>${items.join("  •  ")}</span>`;
+        if (tickerTrack.dataset.lastHtml !== nextHtml) {
+          tickerTrack.dataset.lastHtml = nextHtml;
+          tickerTrack.innerHTML = nextHtml;
+        }
+      } catch (_) {
+        if (!tickerTrack.dataset.lastHtml && tickerTrack.children.length === 0) {
+          tickerTrack.innerHTML = `<span>${FALLBACK_TICKER_WINNERS.join("  •  ")}</span>`;
+        }
+      }
+    }
+
+    refreshLiveWinners();
+    setInterval(refreshLiveWinners, 12000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshLiveWinners();
+    });
+    window.addEventListener("pageshow", () => refreshLiveWinners());
+    window.addEventListener("focus", () => refreshLiveWinners());
 
     refreshLeaderboard();
     setInterval(refreshLeaderboard, 30000);

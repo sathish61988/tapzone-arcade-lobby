@@ -2212,6 +2212,14 @@
         }
         const lobbyUrl = window.location.href.split("#")[0];
         const qCoins = new URLSearchParams(window.location.search).get("coins");
+        const tgU = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+        let savedUname = "";
+        try { savedUname = (localStorage.getItem("tz_verified_name") || "").trim(); } catch (_) {}
+        const uName =
+          (tgU && tgU.first_name ? String(tgU.first_name).trim() : "") ||
+          (savedUname && savedUname !== "Explorer" ? savedUname : "") ||
+          (tgU && tgU.username ? String(tgU.username).trim() : "") ||
+          "Player";
         const isTgLink = String(rawUrl || "").startsWith("https://t.me/");
         try {
           const u = new URL(rawUrl);
@@ -2219,6 +2227,7 @@
           const finalBlock = /^\d+$/.test(bId) ? bId : (/^\d+$/.test(String(mapped || "")) ? String(mapped) : "64076");
           u.searchParams.set("blockId", finalBlock);
           u.searchParams.set("uid", userId);
+          u.searchParams.set("uname", uName.slice(0, 32));
           if (qCoins !== null) u.searchParams.set("coins", qCoins);
           u.searchParams.set("lobby", lobbyUrl);
           if (!isTgLink && CAPTURED_TG_HASH) {
@@ -2229,7 +2238,7 @@
           const sep = rawUrl.includes("?") ? "&" : "?";
           const coinsPart = qCoins !== null ? "&coins=" + encodeURIComponent(qCoins) : "";
           const hashPart = !isTgLink && CAPTURED_TG_HASH ? CAPTURED_TG_HASH : "";
-          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + coinsPart + "&lobby=" + encodeURIComponent(lobbyUrl) + hashPart;
+          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + "&uname=" + encodeURIComponent(uName.slice(0, 32)) + coinsPart + "&lobby=" + encodeURIComponent(lobbyUrl) + hashPart;
         }
       }
 
