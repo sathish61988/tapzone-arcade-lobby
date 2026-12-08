@@ -1293,6 +1293,20 @@
       let userId = "";
       let username = "Explorer";
 
+      function getOrCreateWebUid() {
+        try {
+          const existing = localStorage.getItem("tz_uid");
+          if (existing && existing.trim() && existing.trim() !== "guest_browser") {
+            return existing.trim();
+          }
+          const generated = "web_" + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem("tz_uid", generated);
+          return generated;
+        } catch (_) {
+          return "web_" + Math.random().toString(36).slice(2, 10);
+        }
+      }
+
       function readImmediateIdentity() {
         tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
         if (tgUser && tgUser.id) {
@@ -1300,20 +1314,24 @@
           const name = tgUser.username || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || "Explorer";
           try {
             localStorage.setItem("tz_verified_uid", id);
+            localStorage.setItem("tz_uid", id);
             localStorage.setItem("tz_verified_name", name);
           } catch (_) {}
           return { id, name, verified: true };
         }
         const urlUid = new URLSearchParams(window.location.search).get("uid");
-        if (urlUid && urlUid.trim()) {
+        if (urlUid && urlUid.trim() && urlUid.trim() !== "guest_browser") {
           let cachedName = "Explorer";
-          try { cachedName = localStorage.getItem("tz_verified_name") || "Explorer"; } catch (_) {}
+          try {
+            localStorage.setItem("tz_uid", urlUid.trim());
+            cachedName = localStorage.getItem("tz_verified_name") || "Explorer";
+          } catch (_) {}
           return { id: urlUid.trim(), name: cachedName, verified: true };
         }
         try {
-          const cachedUid = localStorage.getItem("tz_verified_uid");
+          const cachedUid = localStorage.getItem("tz_verified_uid") || localStorage.getItem("tz_uid");
           const cachedName = localStorage.getItem("tz_verified_name");
-          if (cachedUid && cachedUid.trim()) {
+          if (cachedUid && cachedUid.trim() && cachedUid.trim() !== "guest_browser") {
             return { id: cachedUid.trim(), name: cachedName || "Explorer", verified: true };
           }
         } catch (_) {}
@@ -1321,7 +1339,7 @@
       }
 
       const initialId = readImmediateIdentity();
-      userId = initialId.id || "guest_browser";
+      userId = initialId.id || getOrCreateWebUid();
       username = initialId.name;
 
       const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
@@ -1473,6 +1491,7 @@
                 matchesPlayed: 0,
                 referralRewarded: false,
                 referralsCount: 0,
+                creditedReferrals: 0,
                 lastFreeSpin: "",
                 adSpinDate: "",
                 adSpinsUsed: 0,
@@ -1518,6 +1537,12 @@
               else patch.referralRewarded = false;
 
               if (typeof data.referralsCount === "number") referralsCount = Math.max(0, Math.floor(data.referralsCount));
+              if (typeof data.creditedReferrals === "number") {
+                try { localStorage.setItem("tz_credited_referrals_" + userId, String(Math.max(0, Math.floor(data.creditedReferrals)))); } catch (_) {}
+              } else {
+                patch.creditedReferrals = referralsCount;
+                try { localStorage.setItem("tz_credited_referrals_" + userId, String(referralsCount)); } catch (_) {}
+              }
 
               if (typeof data.lastFreeSpin === "string") lastFreeSpin = data.lastFreeSpin;
               if (typeof data.adSpinDate === "string") adSpinDate = data.adSpinDate;
@@ -1537,6 +1562,7 @@
                   if (res && res.committed) {
                     db.ref("users/" + referredBy + "/coins").transaction((c) => (typeof c === "number" ? c : 0) + 250).catch(() => {});
                     db.ref("users/" + referredBy + "/referralsCount").transaction((n) => (typeof n === "number" ? n : 0) + 1).catch(() => {});
+                    db.ref("users/" + referredBy + "/creditedReferrals").transaction((n) => (typeof n === "number" ? n : 0) + 1).catch(() => {});
                   }
                 }).catch(() => {});
               }
@@ -2212,7 +2238,6 @@
           return window.buildGameLaunchUrl(rawUrl, mapped);
         }
         const lobbyUrl = window.location.href.split("#")[0];
-        const qCoins = new URLSearchParams(window.location.search).get("coins");
         const tgU = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
         let savedUname = "";
         try { savedUname = (localStorage.getItem("tz_verified_name") || "").trim(); } catch (_) {}
@@ -2229,7 +2254,6 @@
           u.searchParams.set("blockId", finalBlock);
           u.searchParams.set("uid", userId);
           u.searchParams.set("uname", uName.slice(0, 32));
-          if (qCoins !== null) u.searchParams.set("coins", qCoins);
           u.searchParams.set("lobby", lobbyUrl);
           if (!isTgLink && CAPTURED_TG_HASH) {
             u.hash = CAPTURED_TG_HASH;
@@ -2237,9 +2261,8 @@
           return u.toString();
         } catch (_) {
           const sep = rawUrl.includes("?") ? "&" : "?";
-          const coinsPart = qCoins !== null ? "&coins=" + encodeURIComponent(qCoins) : "";
           const hashPart = !isTgLink && CAPTURED_TG_HASH ? CAPTURED_TG_HASH : "";
-          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + "&uname=" + encodeURIComponent(uName.slice(0, 32)) + coinsPart + "&lobby=" + encodeURIComponent(lobbyUrl) + hashPart;
+          return rawUrl + sep + "uid=" + encodeURIComponent(userId) + "&uname=" + encodeURIComponent(uName.slice(0, 32)) + "&lobby=" + encodeURIComponent(lobbyUrl) + hashPart;
         }
       }
 
@@ -2387,14 +2410,14 @@
       if (initialId.verified) {
         initFirebaseSync();
       } else {
-        // Wait up to 1.5s for Telegram WebApp initDataUnsafe.user.id before falling back to guest_browser
+        // Wait up to 1.5s for Telegram WebApp initDataUnsafe.user.id before falling back to per-user web_ UID
         let waitedMs = 0;
         const waitTimer = setInterval(() => {
           waitedMs += 100;
           const resolved = readImmediateIdentity();
           if (resolved.verified || waitedMs >= 1500) {
             clearInterval(waitTimer);
-            userId = resolved.id || "guest_browser";
+            userId = resolved.id || getOrCreateWebUid();
             username = resolved.name || "Explorer";
             if (window.TapZoneLobbySocial && typeof window.TapZoneLobbySocial.updateStats === "function") {
               window.TapZoneLobbySocial.updateStats({ userId, username });

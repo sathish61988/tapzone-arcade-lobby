@@ -98,10 +98,13 @@
       const tgUser = tg?.initDataUnsafe?.user;
       const tgUid = tgUser?.id ? String(tgUser.id) : "";
       const qUid = searchParams.get("uid") || "";
-      const qCoins = searchParams.get("coins");
       let cachedUid = "";
-      try { cachedUid = localStorage.getItem("tz_verified_uid") || ""; } catch (_) {}
-      const uid = tgUid || qUid || cachedUid;
+      try { cachedUid = localStorage.getItem("tz_verified_uid") || localStorage.getItem("tz_uid") || ""; } catch (_) {}
+      let uid = tgUid || (qUid && qUid !== "guest_browser" ? qUid : "") || (cachedUid && cachedUid !== "guest_browser" ? cachedUid : "");
+      if (!uid) {
+        uid = "web_" + Math.random().toString(36).slice(2, 10);
+        try { localStorage.setItem("tz_uid", uid); } catch (_) {}
+      }
       if (uid) u.searchParams.set("uid", uid);
       const tgFirstName = tgUser?.first_name ? String(tgUser.first_name).trim() : "";
       let savedName = "";
@@ -114,7 +117,6 @@
         tgUser?.username ||
         "Player";
       u.searchParams.set("uname", uname.slice(0, 32));
-      if (qCoins !== null) u.searchParams.set("coins", qCoins);
       u.searchParams.set("lobby", window.location.origin + window.location.pathname);
       const fullHash = (typeof window.__TZ_GET_FULL_TG_HASH__ === "function" && window.__TZ_GET_FULL_TG_HASH__()) || CAPTURED_TG_HASH;
       if (fullHash) u.hash = fullHash;
@@ -3568,10 +3570,30 @@
 
     const tg = window.Telegram && window.Telegram.WebApp;
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    let cachedUid = "";
-    try { cachedUid = localStorage.getItem("tz_verified_uid") || ""; } catch (_) {}
-    const urlUid = new URLSearchParams(window.location.search).get("uid") || "";
-    let currentUid = (tgUser && tgUser.id ? String(tgUser.id) : "") || urlUid.trim() || cachedUid || "guest_browser";
+    function resolveIsolatedUid() {
+      if (tgUser && tgUser.id) {
+        const id = String(tgUser.id);
+        try { localStorage.setItem("tz_uid", id); } catch (_) {}
+        return id;
+      }
+      const urlUid = (new URLSearchParams(window.location.search).get("uid") || "").trim();
+      if (urlUid && urlUid !== "guest_browser") {
+        try { localStorage.setItem("tz_uid", urlUid); } catch (_) {}
+        return urlUid;
+      }
+      try {
+        const verified = (localStorage.getItem("tz_verified_uid") || "").trim();
+        if (verified && verified !== "guest_browser") return verified;
+        const stored = (localStorage.getItem("tz_uid") || "").trim();
+        if (stored && stored !== "guest_browser") return stored;
+        const generated = "web_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("tz_uid", generated);
+        return generated;
+      } catch (_) {
+        return "web_" + Math.random().toString(36).slice(2, 10);
+      }
+    }
+    let currentUid = resolveIsolatedUid();
     let currentName =
       (tgUser && (tgUser.username || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim())) ||
       (function () { try { return localStorage.getItem("tz_verified_name") || ""; } catch (_) { return ""; } })() ||
@@ -3728,9 +3750,66 @@
       }
     }
 
+    let referralSyncInFlight = false;
+    async function reconcileCreditedReferrals(uid, validJoinedCount) {
+      if (!uid || uid === "guest_browser" || referralSyncInFlight) return;
+      const joined = Math.max(0, Math.floor(Number(validJoinedCount || 0)));
+      if (joined <= 0) return;
+      const lsKey = "tz_credited_referrals_" + uid;
+      let lsCredited = 0;
+      try { lsCredited = Math.max(0, Math.floor(Number(localStorage.getItem(lsKey) || 0))); } catch (_) {}
+      if (lsCredited >= joined) return;
+
+      referralSyncInFlight = true;
+      try {
+        const base = "https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users/" + encodeURIComponent(uid);
+        const credRes = await fetch(base + "/creditedReferrals.json", { cache: "no-store" });
+        if (!credRes.ok) return;
+        const rawCred = await credRes.json();
+        const fbCredited = typeof rawCred === "number" ? Math.max(0, Math.floor(rawCred)) : null;
+        if (fbCredited === null) {
+          // Initialize creditedReferrals for legacy accounts without re-crediting
+          await fetch(base + "/creditedReferrals.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(joined),
+          });
+          try { localStorage.setItem(lsKey, String(joined)); } catch (_) {}
+          return;
+        }
+        const effectiveCredited = Math.max(fbCredited, lsCredited);
+        if (joined > effectiveCredited) {
+          const deltaCoins = (joined - effectiveCredited) * 250;
+          const coinsRes = await fetch(base + "/coins.json", { cache: "no-store" });
+          if (!coinsRes.ok) return;
+          const rawCoins = await coinsRes.json();
+          const curCoins = typeof rawCoins === "number" ? Math.max(0, Math.floor(rawCoins)) : 0;
+          const nextCoins = curCoins + deltaCoins;
+          await fetch(base + "/coins.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nextCoins),
+          });
+          await fetch(base + "/creditedReferrals.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(joined),
+          });
+          try { localStorage.setItem(lsKey, String(joined)); } catch (_) {}
+          currentCoins = nextCoins;
+          if (myRankCoins) myRankCoins.textContent = `${Math.floor(currentCoins).toLocaleString("en-IN")} 🪙`;
+        } else {
+          try { localStorage.setItem(lsKey, String(effectiveCredited)); } catch (_) {}
+        }
+      } catch (_) {
+      } finally {
+        referralSyncInFlight = false;
+      }
+    }
+
     window.TapZoneLobbySocial = {
       updateStats({ userId, username, coins, wallet, referralsCount }) {
-        if (userId) currentUid = userId;
+        if (userId && userId !== "guest_browser") currentUid = userId;
         if (username) currentName = username;
         if (typeof coins === "number") currentCoins = coins;
         if (typeof wallet === "number") currentWallet = wallet;
@@ -3742,6 +3821,7 @@
         if (myRankName) myRankName.textContent = currentName;
         if (myRankWallet) myRankWallet.textContent = `₹${Number(currentWallet).toFixed(2)}`;
         if (myRankCoins) myRankCoins.textContent = `${Math.floor(currentCoins).toLocaleString("en-IN")} 🪙`;
+        reconcileCreditedReferrals(currentUid, count);
       },
     };
 
