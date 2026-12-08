@@ -460,6 +460,7 @@ body {
   background: #00f0ff;
   color: #042f2e;
   border: 1px solid #cffafe;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.78);
 }
 
 .badge-new3d {
