@@ -3790,6 +3790,12 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(nextCoins),
           });
+          fetch(base + "/lastCoinSource.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ repo: "tapzone-arcade-lobby", delta: deltaCoins, before: curCoins, after: nextCoins, ts: Date.now() }),
+            keepalive: true,
+          }).catch(() => {});
           await fetch(base + "/creditedReferrals.json", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
